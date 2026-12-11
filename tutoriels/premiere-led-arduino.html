@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ta première LED avec Arduino | Axone</title>
+<meta name="description" content="Tutoriel débutant : installer l'IDE Arduino, téléverser un premier programme, câbler une LED avec sa résistance, la faire clignoter et la commander avec un bouton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tuto.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../index.html" aria-label="Axone, accueil">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="7" y1="19" x2="19" y2="7" stroke="#fff" stroke-width="2"/><circle cx="7" cy="19" r="4.5" fill="#ff4f00"/><circle cx="19" cy="7" r="3.5" fill="#0e0e10" stroke="#fff" stroke-width="2"/></svg>
+    Axone
+  </a>
+  <nav><a href="../index.html#tutos">Tous les tutoriels</a><a href="../index.html#contact">Contact</a></nav>
+  <a class="btn a sm" href="../fiches/premiere-led-arduino.pdf" download>Fiche PDF &darr;</a>
+</header>
+
+<section class="top dark">
+  <div class="wrap">
+    <div class="brand print-only">Axone <span>Fiche tutoriel · Électronique</span></div>
+    <span class="eye">Électronique · Débutant</span>
+    <h1>Ta première <i>LED</i> avec Arduino</h1>
+    <p class="lead">Installer le logiciel, envoyer ton premier programme sur la carte, câbler une LED sans la griller et la commander avec un bouton.</p>
+    <ul class="meta">
+      <li>Durée<b>1 heure environ</b></li>
+      <li>Budget matériel<b>15 € environ</b></li>
+      <li>Prérequis<b>Aucun, juste un ordinateur avec un port USB</b></li>
+    </ul>
+    <div class="cta">
+      <a class="btn a dl" href="../fiches/premiere-led-arduino.pdf" download>Télécharger la fiche PDF <span class="ar">&darr;</span></a>
+      <a class="btn o" href="../index.html#tutos">Retour au catalogue</a>
+    </div>
+  </div>
+</section>
+
+<div class="toc"><div class="wrap">
+  <a href="#materiel">Matériel</a><a href="#e1">1. Premier programme</a><a href="#e2">2. Câbler la LED</a><a href="#e3">3. Clignoter</a><a href="#e4">4. Bouton</a><a href="#ia">Méthode</a><a href="#pannes">Dépannage</a><a href="#suite">Et après</a>
+</div></div>
+
+<article>
+<p class="intro">Faire clignoter une LED, c'est le « bonjour » de l'électronique. Ça paraît peu, mais tu y apprends tout ce qui sert ensuite pour un robot : écrire un programme, l'envoyer sur une carte, câbler un circuit, lire une entrée et commander une sortie.</p>
+<p>À la fin de ce tutoriel, tu as une LED câblée par toi sur une breadboard, qui clignote à la vitesse que tu choisis et qui change de rythme quand tu appuies sur un bouton. Le code est court. On te montre aussi comment en faire écrire une partie par une IA, et ce que tu dois vérifier toi-même.</p>
+
+<div class="box"><strong>Arduino, c'est quoi ?</strong> Une petite carte électronique avec un microcontrôleur : un ordinateur minuscule qui exécute un seul programme, en boucle, dès qu'il est alimenté. Ses <strong>broches</strong> (les connecteurs numérotés sur les bords) lui servent à allumer des choses et à lire des capteurs.</div>
+
+<h2 id="materiel"><small>Avant de commencer</small>Le matériel à acheter</h2>
+<p>L'association ne fournit pas de matériel : voici la liste exacte. Tout se trouve chez les revendeurs d'électronique en ligne. Les prix sont des ordres de grandeur pour du matériel neuf, hors frais de port.</p>
+<table>
+  <thead><tr><th>Pièce</th><th>À quoi ça sert</th><th class="num">Prix</th></tr></thead>
+  <tbody>
+    <tr><td>Arduino Uno compatible et câble USB</td><td>La carte qui exécute ton programme. Vérifie que le câble est fourni.</td><td class="num">10 €</td></tr>
+    <tr><td>Breadboard 400 points et fils de câblage mâle-mâle</td><td>La plaque d'essai et les fils, pour relier les composants sans soudure.</td><td class="num">4 €</td></tr>
+    <tr><td>Une LED rouge 5 mm, une résistance 220 ohms, un bouton poussoir 6 mm à 4 pattes</td><td>Le circuit lui-même. Ces pièces coûtent quelques centimes et se vendent par lots.</td><td class="num">1 €</td></tr>
+  </tbody>
+  <tfoot><tr><td colspan="2">Total</td><td class="num">15 €</td></tr></tfoot>
+</table>
+<p>Il te faut aussi un ordinateur (Windows, macOS ou Linux) avec un port USB libre.</p>
+<div class="box"><strong>Compatible ou officielle ?</strong> Une carte « compatible Uno » fonctionne comme une Arduino Uno officielle et coûte moins cher. Seule différence qui compte ici : sa puce USB, souvent une <strong>CH340</strong>, demande parfois un pilote. On en parle à l'étape 1. Si tu préfères, un « kit de démarrage Arduino » contient tout ce matériel et bien plus, pour un prix plus élevé.</div>
+
+<h2 id="e1"><small>Étape 1 · 20 minutes</small>Installer l'IDE et téléverser Blink</h2>
+<p>L'<strong>IDE Arduino</strong> est le logiciel gratuit qui sert à écrire les programmes et à les envoyer sur la carte. Envoyer un programme sur la carte se dit <strong>téléverser</strong>. Avant de câbler quoi que ce soit, on vérifie que toute la chaîne marche avec la petite LED déjà soudée sur la carte.</p>
+<ol>
+  <li><strong>Télécharge l'IDE Arduino</strong> sur le site officiel, arduino.cc, rubrique Software, et installe-le. Accepte l'installation des pilotes si elle est proposée.</li>
+  <li><strong>Branche la carte</strong> à l'ordinateur avec le câble USB. Un voyant s'allume sur la carte : elle est alimentée.</li>
+  <li><strong>Ouvre l'exemple Blink</strong> : menu <code>Fichier</code>, <code>Exemples</code>, <code>01.Basics</code>, <code>Blink</code>.</li>
+  <li><strong>Choisis la carte</strong> : menu <code>Outils</code>, <code>Carte</code>, <code>Arduino AVR Boards</code>, <code>Arduino Uno</code>.</li>
+  <li><strong>Choisis le port</strong> : menu <code>Outils</code>, <code>Port</code>. Sous Windows il s'appelle <code>COM3</code>, <code>COM4</code> ou un autre numéro. Sous macOS, son nom commence par <code>/dev/cu.usb</code>. Sous Linux, c'est <code>/dev/ttyUSB0</code> ou <code>/dev/ttyACM0</code>.</li>
+  <li><strong>Clique sur Téléverser</strong>, le bouton en forme de flèche vers la droite, en haut à gauche. Des voyants clignotent vite sur la carte pendant le transfert, puis l'IDE annonce que le téléversement est terminé.</li>
+</ol>
+<p>Les libellés des menus peuvent changer un peu d'une version de l'IDE à l'autre. En cas de doute, la documentation officielle sur arduino.cc fait foi.</p>
+<p>Regarde la carte : une petite LED marquée <strong>L</strong> s'allume une seconde, s'éteint une seconde, et recommence. Voici le programme que tu viens d'envoyer, sans ses commentaires :</p>
+<div class="code short"><button type="button">Copier</button><pre>void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);      // la broche de la LED intégrée devient une sortie
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);   // allumer
+  delay(1000);                       // attendre 1000 millisecondes
+  digitalWrite(LED_BUILTIN, LOW);    // éteindre
+  delay(1000);
+}</pre></div>
+<h3>Ce qu'il faut comprendre</h3>
+<ul>
+  <li><strong><code>setup()</code></strong> s'exécute une seule fois, au démarrage. On y prépare les broches.</li>
+  <li><strong><code>loop()</code></strong> s'exécute ensuite en boucle, sans fin, tant que la carte est alimentée.</li>
+  <li><strong><code>pinMode(broche, OUTPUT)</code></strong> dit que la broche sert de sortie : c'est la carte qui y met la tension.</li>
+  <li><strong><code>digitalWrite(broche, HIGH)</code></strong> met la broche à 5 V. Avec <code>LOW</code>, elle passe à 0 V.</li>
+  <li><strong><code>LED_BUILTIN</code></strong> est le numéro de la broche reliée à la LED intégrée. Sur une Uno, c'est la broche 13.</li>
+</ul>
+<p>Change les deux <code>delay(1000)</code> en <code>delay(200)</code>, téléverse de nouveau : la LED clignote plus vite. Tu viens de modifier ton premier programme.</p>
+<div class="box"><strong>Aucun port dans le menu ?</strong> C'est le problème le plus courant avec une carte compatible. Deux causes. Soit ton câble USB ne transporte que le courant de charge et pas les données : essaie un autre câble. Soit il manque le <strong>pilote CH340</strong>. Windows et macOS récents l'installent en général tout seuls. Sinon, télécharge-le sur le site de WCH, le fabricant de la puce, installe-le, puis débranche et rebranche la carte.</div>
+
+<h2 id="e2"><small>Étape 2 · 15 minutes</small>Câbler une LED externe</h2>
+<p>La LED intégrée, c'était pour tester. On câble maintenant un vrai circuit. Trois choses à savoir avant de planter le premier composant.</p>
+<h3>Comment marche une breadboard</h3>
+<p>Une breadboard est une plaque percée de trous. Sous les trous, des lamelles de métal relient certains d'entre eux. Tout est là :</p>
+<ul>
+  <li><strong>Au centre</strong>, les trous sont reliés par <strong>rangées de cinq</strong>. Les trous <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code>, <code>e</code> d'une même rangée numérotée sont connectés entre eux. Deux pattes plantées dans la même rangée se touchent, électriquement.</li>
+  <li><strong>La rainure centrale</strong> coupe la plaque en deux. Les trous <code>a</code> à <code>e</code> ne sont pas reliés aux trous <code>f</code> à <code>j</code> de la même rangée.</li>
+  <li><strong>Sur les bords</strong>, les deux longues lignes marquées + (rouge) et - (bleu) sont les <strong>rails</strong>. Chaque rail est relié sur toute sa longueur. Ils servent à distribuer l'alimentation et la masse.</li>
+</ul>
+<h3>Le sens de la LED</h3>
+<p>Une LED ne laisse passer le courant que dans un sens. Sa <strong>patte longue</strong> est le côté + (l'anode) : elle va vers la broche de l'Arduino. Sa <strong>patte courte</strong> est le côté - (la cathode) : elle va vers la masse, notée <code>GND</code>. Si les pattes ont été coupées, regarde le bord du boîtier : il y a un méplat du côté -. Une LED montée à l'envers ne casse pas, elle reste juste éteinte.</p>
+<h3>Pourquoi une résistance</h3>
+<p>Une LED ne limite pas elle-même le courant qui la traverse. Branchée seule entre 5 V et la masse, elle laisse passer bien plus de courant qu'elle ne peut en supporter, et que la broche de l'Arduino ne peut en fournir. La résistance, montée en série, limite ce courant.</p>
+<p>Le calcul tient en une ligne. Une LED rouge garde environ 2 V à ses bornes. Il reste 5 - 2 = 3 V pour la résistance. Avec 220 ohms, la loi d'Ohm donne 3 / 220 = 0,014 A, soit 14 mA. Une LED 5 mm classique et une broche d'Arduino Uno acceptent toutes les deux 20 mA : on est en dessous, avec de la marge.</p>
+<p>Une résistance n'a pas de sens de montage. Celle de 220 ohms se reconnaît à ses anneaux : rouge, rouge, marron, puis un anneau doré à l'écart.</p>
+<div class="box hot"><strong>La règle.</strong> Jamais de LED sans résistance en série. Et on câble toujours carte débranchée : on plante les composants, on relit le circuit, et seulement après on branche le câble USB.</div>
+
+<figure>
+<svg viewBox="0 0 720 250" font-family="Geist, sans-serif" font-size="13" role="img" aria-label="Schéma de câblage : broche 9 vers la résistance puis la LED puis la masse, broche 2 vers le bouton puis la masse">
+  <g fill="none" stroke-width="2">
+    <path d="M170 75H300M380 75H470" stroke="#ff4f00"/>
+    <path d="M498 75H640V200H170M380 140H440V200" stroke="#0b0b0c"/>
+    <path d="M170 140H300" stroke="#8b8b90" stroke-dasharray="5 4"/>
+    <path d="M498 61V89M298 124H382M340 124V112" stroke="#0b0b0c"/>
+  </g>
+  <polygon points="470,61 470,89 498,75" fill="#ff4f00"/>
+  <g fill="#0b0b0c"><circle cx="440" cy="200" r="4"/></g>
+  <g fill="#fff" stroke="#0b0b0c" stroke-width="1.5">
+    <rect x="20" y="40" width="150" height="190" rx="10"/>
+    <rect x="300" y="63" width="80" height="24" rx="6"/>
+    <circle cx="300" cy="140" r="4.5"/><circle cx="380" cy="140" r="4.5"/>
+  </g>
+  <g fill="#0b0b0c">
+    <text x="72" y="128" text-anchor="middle" font-weight="600">Arduino</text><text x="72" y="148" text-anchor="middle">Uno</text>
+    <text x="484" y="46" text-anchor="middle" font-weight="600">LED</text>
+    <text x="340" y="46" text-anchor="middle" font-weight="600">Résistance</text>
+    <text x="340" y="170" text-anchor="middle" font-weight="600">Bouton</text>
+  </g>
+  <g fill="#6c6c72" font-family="Geist Mono, monospace" font-size="11.5">
+    <text x="162" y="79" text-anchor="end">9</text><text x="162" y="144" text-anchor="end">2</text><text x="162" y="204" text-anchor="end">GND</text>
+    <text x="340" y="79" text-anchor="middle">220 ohms</text>
+    <text x="466" y="108" text-anchor="end">patte longue +</text><text x="504" y="108">- patte courte</text>
+    <text x="235" y="67" text-anchor="middle" fill="#ff4f00">sortie</text><text x="235" y="132" text-anchor="middle">entrée</text><text x="652" y="204" fill="#0b0b0c">GND</text>
+  </g>
+</svg>
+<figcaption>En orange la sortie de la broche 9 vers la LED, en pointillés l'entrée de la broche 2, en noir la masse. Le triangle est la LED, sa pointe indique le sens du courant. Le point marque une connexion. Le bouton sert à l'étape 4.</figcaption>
+</figure>
+
+<h3>Dans l'ordre</h3>
+<ol>
+  <li><strong>Débranche le câble USB.</strong></li>
+  <li>Plante la <strong>résistance</strong> : une patte dans la rangée 10, l'autre dans la rangée 15, du même côté de la rainure.</li>
+  <li>Plante la <strong>LED</strong> : patte longue dans la rangée 15 (la même que la résistance), patte courte dans la rangée 16.</li>
+  <li>Un fil de la <strong>broche 9</strong> de l'Arduino vers la rangée 10.</li>
+  <li>Un fil de la rangée 16 vers le <strong>rail bleu (-)</strong>.</li>
+  <li>Un fil du rail bleu vers une broche <strong>GND</strong> de l'Arduino.</li>
+  <li>Relis en suivant le courant du doigt : broche 9, résistance, patte longue, patte courte, rail bleu, GND. Puis rebranche l'USB.</li>
+</ol>
+<p>Rien ne s'allume encore, c'est normal : la carte fait toujours clignoter sa LED intégrée, pas la broche 9.</p>
+
+<h2 id="e3"><small>Étape 3 · 10 minutes</small>Faire clignoter et varier la vitesse</h2>
+<p>Dans l'IDE, crée un nouveau programme (menu <code>Fichier</code>, <code>Nouveau</code>), remplace tout son contenu par ceci et téléverse :</p>
+<div class="code short"><button type="button">Copier</button><pre>const byte LED = 9;       // la broche où est câblée la LED
+const int PAUSE = 500;    // durée de chaque état, en millisecondes
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED, HIGH);
+  delay(PAUSE);
+  digitalWrite(LED, LOW);
+  delay(PAUSE);
+}</pre></div>
+<p>Ta LED clignote. Deux nouveautés par rapport à Blink : la broche et la durée ont un <strong>nom</strong>, déclaré une seule fois en haut du fichier. Pour changer de broche ou de vitesse, tu modifies une ligne, pas quatre.</p>
+<h3>À essayer</h3>
+<ul>
+  <li>Mets <code>PAUSE</code> à 100, puis à 2000. Téléverse à chaque fois.</li>
+  <li>Mets <code>PAUSE</code> à 5. La LED semble allumée en continu, un peu moins fort : elle clignote trop vite pour ton œil. C'est le principe utilisé pour régler la luminosité d'une LED.</li>
+  <li>Remplace le second <code>delay(PAUSE)</code> par <code>delay(PAUSE * 4)</code> : tu obtiens un flash bref suivi d'une longue pause.</li>
+</ul>
+<h3>Une vitesse qui change toute seule</h3>
+<p>Avec une boucle <code>for</code>, la pause peut diminuer à chaque clignotement :</p>
+<div class="code short"><button type="button">Copier</button><pre>const byte LED = 9;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  // la pause passe de 500 à 50 ms, par pas de 50 : ça accélère
+  for (int pause = 500; pause &gt;= 50; pause -= 50) {
+    digitalWrite(LED, HIGH);
+    delay(pause);
+    digitalWrite(LED, LOW);
+    delay(pause);
+  }
+}</pre></div>
+<p>La LED clignote de plus en plus vite, puis <code>loop()</code> recommence et le rythme repart du début. C'est le bon moment pour faire ta première demande à une IA. Sois précis sur la carte et sur la broche :</p>
+<div class="ask"><b>La demande</b>J'ai un Arduino Uno avec une LED et sa résistance de 220 ohms sur la broche 9. Écris un programme qui envoie SOS en morse avec la LED, en boucle : trois éclats courts, trois longs, trois courts, puis deux secondes de pause. Mets les durées dans des constantes en haut du fichier. Utilise seulement pinMode, digitalWrite et delay. Explique-moi ensuite chaque bloc.</div>
+<p>Lis la réponse avant de la téléverser. Vérifie que la broche est bien la 9, et que tu sais dire à quoi sert chaque ligne.</p>
+
+<h2 id="e4"><small>Étape 4 · 15 minutes</small>Ajouter un bouton</h2>
+<p>Jusqu'ici la carte ne faisait que parler. On lui apprend à écouter. Une broche peut servir d'<strong>entrée</strong> : le programme y lit si la tension est haute (<code>HIGH</code>, 5 V) ou basse (<code>LOW</code>, 0 V).</p>
+<h3>Câbler le bouton</h3>
+<ol>
+  <li><strong>Débranche le câble USB.</strong></li>
+  <li>Plante le <strong>bouton</strong> à cheval sur la rainure centrale, plus loin que la LED : deux pattes dans les rangées 20 et 22 d'un côté, les deux autres dans les rangées 20 et 22 de l'autre côté.</li>
+  <li>Un fil de la <strong>broche 2</strong> de l'Arduino vers la rangée 20, d'un côté de la rainure.</li>
+  <li>Un fil de la rangée 22, <strong>de l'autre côté de la rainure</strong>, vers le rail bleu (-).</li>
+</ol>
+<p>Pourquoi en diagonale ? Les quatre pattes d'un bouton poussoir sont reliées deux par deux à l'intérieur. En prenant deux pattes opposées en diagonale, tu es sûr d'être de part et d'autre du contact, quel que soit le sens du bouton.</p>
+<h3>INPUT_PULLUP et la logique inversée</h3>
+<p>Un bouton relâché ne relie la broche à rien. Une entrée reliée à rien n'est ni à 5 V ni à 0 V : elle capte les parasites et se lit au hasard. On dit qu'elle <strong>flotte</strong>.</p>
+<p>La solution est déjà dans la carte. Avec <code>pinMode(BOUTON, INPUT_PULLUP)</code>, l'Arduino relie la broche à 5 V à travers une résistance interne, dite de tirage. Résultat :</p>
+<table>
+  <thead><tr><th>Bouton</th><th>La broche 2 est reliée à</th><th>digitalRead renvoie</th></tr></thead>
+  <tbody>
+    <tr><td>Relâché</td><td>5 V, par la résistance interne</td><td><code>HIGH</code></td></tr>
+    <tr><td>Appuyé</td><td>GND, par le bouton</td><td><code>LOW</code></td></tr>
+  </tbody>
+</table>
+<p>C'est l'inverse de ce qu'on attend : <strong>appuyé donne <code>LOW</code></strong>. C'est la logique inversée, et c'est le piège classique. En échange, tu n'as aucune résistance à ajouter sur la breadboard.</p>
+<div class="code short"><button type="button">Copier</button><pre>const byte LED = 9;
+const byte BOUTON = 2;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  pinMode(BOUTON, INPUT_PULLUP);   // entrée, tirée à 5 V par la carte
+}
+
+void loop() {
+  bool appuye = (digitalRead(BOUTON) == LOW);   // logique inversée : LOW veut dire appuyé
+  digitalWrite(LED, appuye ? HIGH : LOW);
+}</pre></div>
+<p>Téléverse : la LED s'allume tant que tu appuies. La ligne importante est celle qui range le résultat dans <code>appuye</code>. Une fois l'inversion faite à cet endroit, le reste du programme se lit normalement. L'écriture <code>appuye ? HIGH : LOW</code> veut dire : si <code>appuye</code> est vrai, <code>HIGH</code>, sinon <code>LOW</code>.</p>
+<h3>Un appui pour changer de vitesse</h3>
+<p>On assemble tout : la LED clignote, et chaque appui passe à la vitesse suivante. C'est plus délicat qu'il n'y paraît, pour deux raisons. Pendant un <code>delay()</code>, la carte ne lit pas le bouton. Et un bouton <strong>rebondit</strong> : son contact vibre quelques millisecondes et produit plusieurs appuis au lieu d'un. On le précise dans la demande :</p>
+<div class="ask"><b>La demande</b>Arduino Uno, LED avec résistance sur la broche 9, bouton poussoir entre la broche 2 et GND, en INPUT_PULLUP. Écris un programme où la LED clignote en permanence, et où chaque appui sur le bouton passe à la vitesse suivante parmi trois vitesses réglables dans un tableau en haut du fichier. Le bouton doit rester réactif pendant le clignotement, donc utilise millis() et pas de delay() pour le clignotement. Gère les rebonds du bouton. Pas de bibliothèque. Explique-moi ensuite chaque bloc.</div>
+<p>Voici le programme obtenu, relu et corrigé :</p>
+<div class="code"><button type="button">Copier</button><pre>const byte LED = 9;
+const byte BOUTON = 2;
+
+// Les vitesses : durée de chaque état de la LED, en millisecondes
+const unsigned int PAUSES[] = {800, 300, 80};
+const byte NB_VITESSES = sizeof(PAUSES) / sizeof(PAUSES[0]);
+
+byte vitesse = 0;                      // numéro de la vitesse en cours
+bool ledAllumee = false;
+bool etaitAppuye = false;              // état du bouton au tour précédent
+unsigned long dernierChangement = 0;   // moment du dernier changement de la LED
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  pinMode(BOUTON, INPUT_PULLUP);
+}
+
+void loop() {
+  // 1. Le bouton
+  bool appuye = (digitalRead(BOUTON) == LOW);   // logique inversée
+  if (appuye != etaitAppuye) {                  // le bouton vient de changer d'état
+    if (appuye) {
+      vitesse = (vitesse + 1) % NB_VITESSES;    // vitesse suivante, puis retour à la première
+    }
+    etaitAppuye = appuye;
+    delay(30);                                  // laisse passer les rebonds du contact
+  }
+
+  // 2. La LED
+  if (millis() - dernierChangement &gt;= PAUSES[vitesse]) {
+    dernierChangement = millis();
+    ledAllumee = !ledAllumee;
+    digitalWrite(LED, ledAllumee ? HIGH : LOW);
+  }
+}</pre></div>
+<h3>Ce qu'il faut comprendre avant de téléverser</h3>
+<ul>
+  <li><strong><code>millis()</code></strong> renvoie le nombre de millisecondes écoulées depuis le démarrage de la carte. Au lieu de bloquer le programme avec <code>delay()</code>, on regarde l'heure à chaque tour de boucle : « est-ce que la pause est écoulée ? ». Entre deux changements de la LED, la boucle tourne des milliers de fois et lit le bouton à chaque passage.</li>
+  <li><strong><code>appuye != etaitAppuye</code></strong> détecte un <strong>changement</strong>. Sans cela, un appui d'une demi-seconde ferait défiler les vitesses des milliers de fois.</li>
+  <li><strong><code>delay(30)</code></strong> : après chaque changement, on attend 30 ms que le contact se stabilise. C'est court, la LED n'en souffre pas.</li>
+  <li><strong><code>(vitesse + 1) % NB_VITESSES</code></strong> : le signe <code>%</code> donne le reste de la division. Avec trois vitesses, on obtient 0, 1, 2, puis de nouveau 0.</li>
+</ul>
+<p>Téléverse et appuie : lent, moyen, rapide, lent. Change les valeurs du tableau <code>PAUSES</code>, ajoutes-en une quatrième : le programme s'adapte tout seul, grâce à <code>NB_VITESSES</code>.</p>
+
+<h2 id="ia"><small>La méthode</small>Décrire, Générer, Comprendre, Tester</h2>
+<p>C'est la méthode qu'on applique dans tous nos tutoriels dès qu'une IA écrit du code. Elle tient en quatre verbes.</p>
+<ul>
+  <li><strong>Décrire.</strong> Donne ton matériel réel : modèle de carte, composants, numéros de broches, sens du câblage (« bouton entre la broche 2 et GND »). Sans ça, l'IA invente un montage qui n'est pas le tien.</li>
+  <li><strong>Générer.</strong> Demande un programme court, avec les réglages en haut du fichier et sans bibliothèque inutile. Demande toujours l'explication avec.</li>
+  <li><strong>Comprendre.</strong> Relis chaque bloc et redis-le avec tes mots. Si tu ne sais pas dire à quoi sert une ligne, ne la téléverse pas : demande.</li>
+  <li><strong>Tester.</strong> Un changement à la fois. Si ça ne marche plus, tu sais d'où ça vient.</li>
+</ul>
+<div class="box"><strong>Ce que l'IA ne vérifiera pas.</strong> Elle ne voit pas ta breadboard. Elle ne sait pas si ta LED est à l'endroit, si ton fil est dans la bonne rangée, si la broche écrite dans le code est celle que tu as câblée, ni si le courant demandé à une broche reste raisonnable. Le câblage réel, les numéros de broches et le courant, c'est toi qui les contrôles, à chaque fois.</div>
+<div class="ask"><b>Pour aller plus loin, à demander ensuite</b>Même montage : LED sur la broche 9, bouton sur la broche 2 en INPUT_PULLUP. Fais varier la luminosité de la LED avec analogWrite sur quatre niveaux, de éteinte à pleine puissance, en changeant de niveau à chaque appui. Explique-moi ce qu'est la PWM et pourquoi il faut une broche marquée d'un tilde sur la carte.</div>
+
+<h2 id="pannes"><small>Dépannage</small>Quand ça ne marche pas</h2>
+<table>
+  <thead><tr><th>Ce que tu observes</th><th>La cause probable</th><th>Quoi faire</th></tr></thead>
+  <tbody>
+    <tr><td>Aucun port dans le menu Outils</td><td>Câble USB sans données, ou pilote CH340 absent</td><td>Change de câble, puis installe le pilote CH340 depuis le site de WCH et rebranche la carte</td></tr>
+    <tr><td>Erreur au téléversement</td><td>Mauvaise carte ou mauvais port sélectionné</td><td>Vérifie <code>Outils</code>, <code>Carte</code> (Arduino Uno) et <code>Outils</code>, <code>Port</code>. Ferme tout autre logiciel qui utilise le port</td></tr>
+    <tr><td>Sous Linux, le port existe mais l'accès est refusé</td><td>Ton compte n'a pas le droit d'utiliser les ports série</td><td>Suis la page d'aide Linux de la documentation officielle sur arduino.cc</td></tr>
+    <tr><td>Erreur de compilation</td><td>Point-virgule ou accolade oublié, majuscule mal placée</td><td>Lis le message : il donne le numéro de ligne. L'erreur est souvent sur la ligne juste au-dessus</td></tr>
+    <tr><td>La LED externe reste éteinte</td><td>LED à l'envers, ou fil dans la mauvaise rangée</td><td>Retourne la LED. Vérifie que la résistance et la patte longue partagent la même rangée, et que le fil GND est en place</td></tr>
+    <tr><td>La LED est très faible</td><td>Résistance trop forte (10 kilo-ohms au lieu de 220 ohms)</td><td>Relis les anneaux : rouge, rouge, marron</td></tr>
+    <tr><td>La LED réagit au bouton de façon aléatoire</td><td><code>INPUT</code> au lieu de <code>INPUT_PULLUP</code> : l'entrée flotte</td><td>Corrige le <code>pinMode</code> du bouton</td></tr>
+    <tr><td>La LED réagit à l'envers</td><td>Logique inversée oubliée</td><td>Appuyé se teste avec <code>== LOW</code></td></tr>
+    <tr><td>Le bouton ne fait rien</td><td>Les deux fils sont sur des pattes reliées entre elles</td><td>Prends deux pattes en diagonale, et vérifie que le bouton est à cheval sur la rainure</td></tr>
+    <tr><td>Un appui saute deux vitesses</td><td>Rebonds du contact</td><td>Passe le <code>delay(30)</code> à 50</td></tr>
+  </tbody>
+</table>
+
+<h2 id="suite"><small>Et après</small>Ce que tu peux construire ensuite</h2>
+<ul>
+  <li><strong>Un feu tricolore.</strong> Trois LED (rouge, orange, verte) sur trois broches, chacune avec sa résistance, et un bouton d'appel piéton.</li>
+  <li><strong>Un variateur de lumière.</strong> Avec <code>analogWrite</code>, la LED ne fait plus seulement allumé ou éteint : elle s'allume progressivement.</li>
+  <li><strong>Un moteur qui obéit.</strong> Tu sais maintenant commander une sortie et lire une entrée. C'est exactement ce qu'il faut pour le tutoriel suivant : <a href="piloter-servomoteur.html">Piloter un servomoteur</a>, qui mène ensuite au <a href="bras-robotique.html">bras robotique 4 axes</a>.</li>
+</ul>
+
+<div class="box help"><strong>Bloqué, ou envie de montrer ce que tu as fait ?</strong> Écris-nous, on répond à tout le monde. <a class="btn k sm" href="../index.html#contact">Nous écrire <span class="ar">&rarr;</span></a></div>
+<p class="end">Fiche rédigée par l'association Axone, publiée sous licence CC BY-SA 4.0 : tu peux la partager et l'adapter en citant la source et en conservant la même licence. Contact : contact@axone-asso.fr</p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>Axone, association loi 1901 à but non lucratif. Contenus sous licence CC BY-SA 4.0.</span>
+      <span><a href="../index.html#tutos">Tutoriels</a><a href="../index.html#adherer">Adhérer</a><a href="../index.html#contact">Contact</a></span>
+    </div>
+    <div class="mark" aria-hidden="true">Axone</div>
+  </div>
+</footer>
+
+<script>
+{
+document.querySelectorAll('.code button').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copié'; }
+  catch { b.textContent = 'Sélectionne le code'; }
+  setTimeout(() => b.textContent = 'Copier', 1800);
+});
+}
+</script>
+</body>
+</html>

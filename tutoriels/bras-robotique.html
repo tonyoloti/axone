@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monter et piloter un bras robotique 4 axes | Axone</title>
+<meta name="description" content="Tutoriel complet : assembler un bras robotique 4 axes à servomoteurs, le câbler, écrire son programme Arduino avec l'IA et lui faire rejouer une séquence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tuto.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../index.html" aria-label="Axone, accueil">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="7" y1="19" x2="19" y2="7" stroke="#fff" stroke-width="2"/><circle cx="7" cy="19" r="4.5" fill="#ff4f00"/><circle cx="19" cy="7" r="3.5" fill="#0e0e10" stroke="#fff" stroke-width="2"/></svg>
+    Axone
+  </a>
+  <nav><a href="../index.html#tutos">Tous les tutoriels</a><a href="../index.html#contact">Contact</a></nav>
+  <a class="btn a sm" href="../fiches/bras-robotique.pdf" download>Fiche PDF &darr;</a>
+</header>
+
+<section class="top dark">
+  <div class="wrap">
+    <div class="brand print-only">Axone <span>Fiche tutoriel · Robotique</span></div>
+    <span class="eye">Robotique · Intermédiaire</span>
+    <h1>Monter et piloter un bras <i>robotique</i> 4 axes</h1>
+    <p class="lead">Assembler le bras, le câbler sans rien griller, écrire son programme avec l'IA et lui faire déplacer un objet tout seul.</p>
+    <ul class="meta">
+      <li>Durée<b>6 heures environ</b></li>
+      <li>Budget matériel<b>44 € environ</b></li>
+      <li>Prérequis<b>Avoir déjà téléversé un programme Arduino</b></li>
+    </ul>
+    <div class="cta">
+      <a class="btn a dl" href="../fiches/bras-robotique.pdf" download>Télécharger la fiche PDF <span class="ar">&darr;</span></a>
+      <a class="btn o" href="../index.html#tutos">Retour au catalogue</a>
+    </div>
+  </div>
+</section>
+
+<div class="toc"><div class="wrap">
+  <a href="#materiel">Matériel</a><a href="#e1">1. Centrer</a><a href="#e2">2. Monter</a><a href="#e3">3. Câbler</a><a href="#e4">4. Premier mouvement</a><a href="#e5">5. Butées</a><a href="#e6">6. Piloter</a><a href="#e7">7. Séquence</a><a href="#pannes">Dépannage</a>
+</div></div>
+
+<article>
+<p class="intro">Un bras robotique à quatre servomoteurs est le meilleur premier robot qui soit : il coûte le prix d'un jeu vidéo, il tient sur un coin de bureau, et il oblige à comprendre les trois choses qui comptent en robotique, la mécanique, l'alimentation et le code.</p>
+<p>À la fin de ce tutoriel, ton bras obéit à des ordres tapés au clavier et rejoue une séquence complète : attraper un objet, pivoter, le déposer. Tout le code est écrit avec l'aide d'une IA, et on te montre à chaque étape quoi lui demander et quoi vérifier toi-même.</p>
+
+<div class="box"><strong>Les quatre axes.</strong> La <strong>base</strong> fait pivoter le bras de gauche à droite. L'<strong>épaule</strong> l'avance et le recule. Le <strong>coude</strong> le monte et le descend. La <strong>pince</strong> s'ouvre et se ferme. Un servomoteur par axe.</div>
+
+<h2 id="materiel"><small>Avant de commencer</small>Le matériel à acheter</h2>
+<p>L'association ne fournit pas de matériel : voici la liste exacte. Tout se trouve chez les revendeurs d'électronique en ligne. Les prix sont des ordres de grandeur pour du matériel neuf, hors frais de port.</p>
+<table>
+  <thead><tr><th>Pièce</th><th>À quoi ça sert</th><th class="num">Prix</th></tr></thead>
+  <tbody>
+    <tr><td>Kit bras robotique 4 axes avec 4 servos SG90</td><td>La mécanique (acrylique ou bois découpé) et les moteurs. Cherche « kit bras robotique 4 axes SG90 ».</td><td class="num">20 €</td></tr>
+    <tr><td>Arduino Uno compatible et câble USB</td><td>Le cerveau : il envoie les ordres aux servos.</td><td class="num">10 €</td></tr>
+    <tr><td>Alimentation 5 V 3 A et adaptateur jack vers bornier</td><td>L'énergie des servos. Indispensable, voir l'étape 3.</td><td class="num">8 €</td></tr>
+    <tr><td>Breadboard et fils de câblage mâle-mâle</td><td>Pour relier le tout sans soudure.</td><td class="num">5 €</td></tr>
+    <tr><td>Condensateur électrolytique 1000 µF, 10 V ou plus</td><td>Il absorbe les appels de courant des moteurs.</td><td class="num">1 €</td></tr>
+  </tbody>
+  <tfoot><tr><td colspan="2">Total</td><td class="num">44 €</td></tr></tfoot>
+</table>
+<p>Il te faut aussi un petit tournevis cruciforme et un ordinateur avec l'<strong>IDE Arduino</strong> installé (gratuit, sur arduino.cc).</p>
+<div class="box"><strong>Si tu as une imprimante 3D,</strong> tu peux imprimer un bras open source à la place du kit. Il te faudra alors acheter les quatre servos à part. Le reste du tutoriel est identique.</div>
+
+<h2 id="e1"><small>Étape 1 · 15 minutes</small>Centrer les servos avant de monter</h2>
+<p>Un servo SG90 tourne sur 180° environ, de 0° à 180°. Si tu le visses sur le bras dans une position au hasard, l'axe risque d'arriver en butée mécanique avant d'avoir fait la moitié de sa course. On met donc chaque servo à 90°, le milieu, <strong>avant</strong> de l'assembler.</p>
+<p>Branche <strong>un seul servo</strong> directement sur l'Arduino : fil marron sur <code>GND</code>, fil rouge sur <code>5V</code>, fil orange sur la broche <code>9</code>. Un seul servo à vide, l'Arduino le supporte. Téléverse ce programme :</p>
+<div class="code short"><button type="button">Copier</button><pre>#include &lt;Servo.h&gt;
+
+Servo s;
+
+void setup() {
+  s.attach(9);
+  s.write(90);   // va au milieu de la course
+}
+
+void loop() {}</pre></div>
+<p>Le servo bouge et s'arrête à 90°. Débranche-le, mets-le de côté sans tourner son axe à la main, et recommence avec les trois autres.</p>
+
+<h2 id="e2"><small>Étape 2 · 2 heures</small>Monter le bras</h2>
+<p>Suis la notice de ton kit pour l'ordre des pièces, elle change d'un modèle à l'autre. Les règles ci-dessous valent pour tous.</p>
+<ul>
+  <li><strong>Retire les films de protection</strong> des pièces en acrylique avant de commencer.</li>
+  <li><strong>Fixe chaque palonnier</strong> (la petite pièce en plastique qui s'emboîte sur l'axe du servo) de façon que l'articulation soit au milieu de son mouvement quand le servo est à 90°. Pour la pince : à moitié ouverte.</li>
+  <li><strong>Ne serre pas trop les vis des articulations.</strong> Une articulation doit bouger librement à la main, sans jeu mais sans frotter. C'est l'erreur numéro un : un bras trop serré force, chauffe et tremble.</li>
+  <li><strong>L'acrylique casse net</strong> si tu forces. Si une vis résiste, dévisse et recommence droit.</li>
+  <li><strong>Repère chaque câble</strong> avec un bout de ruban adhésif et une lettre : B, S, E, P (base, épaule, coude, pince).</li>
+</ul>
+<p>Une fois monté, bouge doucement chaque articulation à la main, servo débranché, pour sentir jusqu'où elle va avant de buter contre une pièce. Tu en auras besoin à l'étape 5.</p>
+
+<h2 id="e3"><small>Étape 3 · 30 minutes</small>Câbler et alimenter</h2>
+<p>C'est l'étape qui décide si ton bras marche ou s'il tremble. Un SG90 qui force peut demander plus de 600 mA. Quatre servos, c'est plus de 2 A en pointe. La broche <code>5V</code> de l'Arduino ne peut pas les fournir : si tu branches les quatre dessus, l'Arduino redémarre en boucle et les servos font n'importe quoi.</p>
+<div class="box hot"><strong>La règle.</strong> Les servos sont alimentés par l'alimentation 5 V externe, jamais par l'Arduino. L'Arduino n'envoie que les signaux. Et les deux masses (GND) sont reliées entre elles, sinon le signal n'a pas de référence et rien ne marche.</div>
+
+<figure>
+<svg viewBox="0 0 720 290" font-family="Geist, sans-serif" font-size="13" role="img" aria-label="Schéma de câblage : alimentation externe vers les servos, signaux depuis l'Arduino, masses reliées">
+  <g fill="none" stroke-width="2">
+    <path d="M170 50H640M300 50v80M405 50v80M510 50v80M615 50v80" stroke="#ff4f00"/>
+    <path d="M170 85H665M325 85v45M430 85v45M535 85v45M640 85v45M170 205h30V85" stroke="#0b0b0c"/>
+    <path d="M170 225h180v-35M170 240h285v-50M170 255h390v-65M170 270h495v-80" stroke="#8b8b90" stroke-dasharray="5 4"/>
+    <path d="M235 50v10M235 75v10M226 60h18M226 75h18" stroke="#0b0b0c"/>
+  </g>
+  <g fill="#0b0b0c"><circle cx="200" cy="85" r="4"/><circle cx="235" cy="85" r="4"/><circle cx="325" cy="85" r="4"/><circle cx="430" cy="85" r="4"/><circle cx="535" cy="85" r="4"/><circle cx="640" cy="85" r="4"/></g>
+  <g fill="#ff4f00"><circle cx="235" cy="50" r="4"/><circle cx="300" cy="50" r="4"/><circle cx="405" cy="50" r="4"/><circle cx="510" cy="50" r="4"/><circle cx="615" cy="50" r="4"/></g>
+  <g fill="#fff" stroke="#0b0b0c" stroke-width="1.5">
+    <rect x="20" y="30" width="150" height="75" rx="10"/><rect x="20" y="190" width="150" height="90" rx="10"/>
+    <rect x="280" y="130" width="90" height="60" rx="10"/><rect x="385" y="130" width="90" height="60" rx="10"/><rect x="490" y="130" width="90" height="60" rx="10"/><rect x="595" y="130" width="90" height="60" rx="10"/>
+  </g>
+  <g fill="#0b0b0c">
+    <text x="95" y="62" text-anchor="middle" font-weight="600">Alimentation</text><text x="95" y="82" text-anchor="middle">5 V 3 A</text>
+    <text x="68" y="232" text-anchor="middle" font-weight="600">Arduino</text><text x="68" y="252" text-anchor="middle">Uno</text>
+    <text x="325" y="158" text-anchor="middle" font-weight="600">Base</text><text x="430" y="158" text-anchor="middle" font-weight="600">Épaule</text><text x="535" y="158" text-anchor="middle" font-weight="600">Coude</text><text x="640" y="158" text-anchor="middle" font-weight="600">Pince</text>
+  </g>
+  <g fill="#6c6c72" font-family="Geist Mono, monospace" font-size="11.5">
+    <text x="325" y="177" text-anchor="middle">broche 3</text><text x="430" y="177" text-anchor="middle">broche 5</text><text x="535" y="177" text-anchor="middle">broche 6</text><text x="640" y="177" text-anchor="middle">broche 9</text>
+    <text x="162" y="209" text-anchor="end">GND</text><text x="162" y="229" text-anchor="end">3</text><text x="162" y="244" text-anchor="end">5</text><text x="162" y="259" text-anchor="end">6</text><text x="162" y="274" text-anchor="end">9</text>
+    <text x="250" y="72">1000 µF</text>
+    <text x="700" y="54" text-anchor="end" fill="#ff4f00">+5 V</text><text x="700" y="89" text-anchor="end" fill="#0b0b0c">GND</text><text x="700" y="274" text-anchor="end">signal</text>
+  </g>
+</svg>
+<figcaption>En orange le +5 V de l'alimentation externe, en noir la masse commune, en pointillés les signaux. Les points marquent les connexions : deux fils qui se croisent sans point ne se touchent pas.</figcaption>
+</figure>
+
+<h3>Dans l'ordre</h3>
+<ol>
+  <li><strong>Alimentation débranchée</strong>, relie le + de l'adaptateur à bornier au rail rouge de la breadboard, et le - au rail bleu.</li>
+  <li>Plante le <strong>condensateur</strong> entre les deux rails : la patte longue sur le rail rouge (+), la patte du côté de la bande blanche sur le rail bleu (-). Un condensateur électrolytique monté à l'envers peut éclater.</li>
+  <li>Pour chaque servo : fil <strong>rouge</strong> vers le rail rouge, fil <strong>marron</strong> vers le rail bleu, fil <strong>orange</strong> vers sa broche de l'Arduino (base 3, épaule 5, coude 6, pince 9).</li>
+  <li>Relie une broche <strong>GND</strong> de l'Arduino au rail bleu. C'est la masse commune.</li>
+  <li>Vérifie tout une deuxième fois avant de brancher. Aucun fil ne doit relier le rail rouge à l'Arduino.</li>
+</ol>
+<p>L'Arduino, lui, reste alimenté par son câble USB, qui sert aussi à lui parler depuis l'ordinateur.</p>
+
+<h2 id="e4"><small>Étape 4 · 30 minutes</small>Premier mouvement, un axe à la fois</h2>
+<p>On ne lance jamais tous les moteurs d'un coup sur un robot qu'on vient de monter. On teste un axe, lentement, avec une petite amplitude, la main près de la prise de l'alimentation.</p>
+<div class="code short"><button type="button">Copier</button><pre>#include &lt;Servo.h&gt;
+
+const byte BROCHE = 3;   // 3 base, 5 épaule, 6 coude, 9 pince
+
+Servo s;
+
+void setup() {
+  s.write(90);           // position de départ avant d'attacher
+  s.attach(BROCHE);
+}
+
+void loop() {
+  for (int a = 90; a &lt;= 110; a++) { s.write(a); delay(30); }
+  for (int a = 110; a &gt;= 70; a--) { s.write(a); delay(30); }
+  for (int a = 70; a &lt;= 90; a++)  { s.write(a); delay(30); }
+  delay(1000);
+}</pre></div>
+<p>Téléverse, branche l'alimentation : la base oscille doucement de 20° de chaque côté. Change <code>BROCHE</code> pour 5, 6 puis 9, et vérifie que chaque axe bouge librement. Si un moteur grogne sans bouger, coupe tout de suite : une articulation est trop serrée ou bute contre une pièce.</p>
+
+<h2 id="e5"><small>Étape 5 · 45 minutes</small>Trouver les butées</h2>
+<p>Ton code acceptera n'importe quel angle de 0 à 180, mais ta mécanique, non. Un servo qui pousse contre une butée chauffe, consomme et finit par casser. On mesure donc les limites de chaque axe, et on les écrira dans le programme.</p>
+<p>Reprends le programme de l'étape 4, remplace la boucle par un seul <code>s.write(angle);</code> dans <code>setup()</code>, et avance par pas de 10° depuis 90 jusqu'à ce que l'articulation approche de sa butée. Garde 5° de marge. Note tes valeurs :</p>
+<table>
+  <thead><tr><th>Axe</th><th>Broche</th><th>Angle mini</th><th>Angle maxi</th><th>Repos</th></tr></thead>
+  <tbody>
+    <tr><td>Base (B)</td><td>3</td><td>.......</td><td>.......</td><td>90</td></tr>
+    <tr><td>Épaule (S)</td><td>5</td><td>.......</td><td>.......</td><td>.......</td></tr>
+    <tr><td>Coude (E)</td><td>6</td><td>.......</td><td>.......</td><td>.......</td></tr>
+    <tr><td>Pince (P)</td><td>9</td><td>....... (fermée)</td><td>....... (ouverte)</td><td>.......</td></tr>
+  </tbody>
+</table>
+<p>Pour la pince, l'angle « fermée » est celui où les mâchoires se touchent tout juste, pas celui où le servo force. Selon le montage, fermée peut être le grand angle et ouverte le petit : l'important est d'avoir tes deux limites.</p>
+
+<h2 id="e6"><small>Étape 6 · 1 heure</small>Piloter le bras au clavier</h2>
+<p>On veut taper <code>B120 S100</code> dans le moniteur série et voir le bras y aller en douceur. C'est le moment de coder avec l'IA. Voici la demande qu'on lui fait. Remarque ce qu'elle contient : le matériel exact, le format des ordres, et les deux exigences de sécurité.</p>
+<div class="ask"><b>La demande</b>J'ai un Arduino Uno et un bras à 4 servos SG90 (base, épaule, coude, pince) sur les broches 3, 5, 6 et 9, alimentés à part. Écris un programme qui lit sur le port série des ordres comme « B90 S110 E70 P30 », une lettre par axe suivie d'un angle, plusieurs ordres possibles sur une ligne. Chaque servo doit rejoindre sa cible en douceur, d'un degré maximum toutes les 15 ms, sans jamais dépasser un angle mini et un angle maxi que je règle dans des tableaux en haut du fichier. Pas de bibliothèque autre que Servo. Explique-moi ensuite chaque bloc.</div>
+<p>Voici le programme obtenu, relu et corrigé. Remplace les valeurs de <code>MINI</code>, <code>MAXI</code> et <code>REPOS</code> par celles de ton tableau.</p>
+<div class="code"><button type="button">Copier</button><pre>#include &lt;Servo.h&gt;
+
+const byte N = 4;
+const char LETTRES[N] = {'B', 'S', 'E', 'P'};   // base, épaule, coude, pince
+const byte BROCHES[N] = {3, 5, 6, 9};
+
+// Tes butées mesurées à l'étape 5
+const byte MINI[N]  = {10,  50,  40, 20};
+const byte MAXI[N]  = {170, 140, 130, 90};
+const byte REPOS[N] = {90,  90,  90, 60};
+
+Servo servo[N];
+float pos[N];     // position actuelle de chaque axe
+byte  cible[N];   // position demandée
+
+void setup() {
+  Serial.begin(115200);
+  Serial.setTimeout(50);
+  for (byte i = 0; i &lt; N; i++) {
+    pos[i] = cible[i] = REPOS[i];
+    servo[i].write(REPOS[i]);     // écrire avant d'attacher évite l'à-coup
+    servo[i].attach(BROCHES[i]);
+  }
+  Serial.println(F("Pret. Exemple : B90 S110 E70 P30"));
+}
+
+void lireOrdres() {
+  if (!Serial.available()) return;
+  String ligne = Serial.readStringUntil('\n');
+  ligne.toUpperCase();
+  for (byte i = 0; i &lt; N; i++) {
+    int k = ligne.indexOf(LETTRES[i]);
+    if (k &lt; 0) continue;                         // pas d'ordre pour cet axe
+    int angle = ligne.substring(k + 1).toInt();
+    cible[i] = constrain(angle, MINI[i], MAXI[i]);  // jamais au-delà des butées
+  }
+}
+
+void loop() {
+  lireOrdres();
+  for (byte i = 0; i &lt; N; i++) {
+    float ecart = cible[i] - pos[i];
+    if (abs(ecart) &lt; 0.5) continue;              // déjà arrivé
+    pos[i] += constrain(ecart, -1.0, 1.0);       // un degré maximum par pas
+    servo[i].write(round(pos[i]));
+  }
+  delay(15);
+}</pre></div>
+<h3>Ce qu'il faut comprendre avant de téléverser</h3>
+<ul>
+  <li><strong><code>constrain(angle, MINI[i], MAXI[i])</code></strong> : c'est la ligne qui protège ta mécanique. Quel que soit l'ordre tapé, la cible reste entre tes butées.</li>
+  <li><strong><code>pos[i] += constrain(ecart, -1.0, 1.0)</code></strong> : à chaque tour de boucle, l'axe avance d'un degré au plus vers sa cible. Avec le <code>delay(15)</code>, cela donne environ 65° par seconde. Pour ralentir, augmente le délai.</li>
+  <li><strong>Tous les axes avancent en même temps</strong>, chacun vers sa cible. C'est ce qui donne un mouvement fluide plutôt qu'un axe après l'autre.</li>
+</ul>
+<h3>Essayer</h3>
+<p>Téléverse, ouvre le moniteur série, règle-le sur <strong>115200 bauds</strong> et sur <strong>Nouvelle ligne</strong>. Tape <code>B120</code>, puis <code>S100 E80</code>, puis <code>P30</code>. Essaie aussi <code>B999</code> : le bras doit s'arrêter à ta butée.</p>
+<div class="box"><strong>Un axe tourne dans le mauvais sens ?</strong> Ce n'est pas une panne, c'est le sens de montage du servo. Tu peux t'y habituer, ou demander à l'IA d'ajouter un tableau <code>INVERSE</code> qui remplace l'angle par 180 moins l'angle pour les axes concernés.</div>
+
+<h2 id="e7"><small>Étape 7 · 1 heure</small>Rejouer une séquence</h2>
+<p>Dernière étape : le bras travaille tout seul. Une séquence est une liste de poses, et une pose est un angle par axe. Pilote d'abord ton bras au clavier pour trouver les poses qui marchent chez toi (au-dessus de l'objet, sur l'objet, au-dessus du point de dépose) et note-les.</p>
+<p><strong>Premier ajout</strong>, juste après le tableau <code>REPOS</code> :</p>
+<div class="code short"><button type="button">Copier</button><pre>// Une ligne par pose : base, épaule, coude, pince. Mets tes propres angles.
+const byte SEQ[][N] = {
+  { 60, 100, 80, 70},   // au-dessus de l'objet, pince ouverte
+  { 60, 125, 65, 70},   // descendre
+  { 60, 125, 65, 30},   // fermer la pince
+  { 60, 100, 80, 30},   // remonter
+  {120, 100, 80, 30},   // pivoter
+  {120, 125, 65, 30},   // descendre
+  {120, 125, 65, 70},   // ouvrir la pince
+  {120, 100, 80, 70},   // remonter
+};
+const byte NB_POSES = sizeof(SEQ) / N;
+int etape = -1;         // -1 : séquence à l'arrêt</pre></div>
+<p><strong>Deuxième ajout</strong>, ces deux fonctions, juste avant <code>loop()</code> :</p>
+<div class="code short"><button type="button">Copier</button><pre>bool arrive() {
+  for (byte i = 0; i &lt; N; i++)
+    if (abs(cible[i] - pos[i]) &gt;= 0.5) return false;
+  return true;
+}
+
+void jouerSequence() {
+  if (etape &lt; 0 || !arrive()) return;   // à l'arrêt, ou pose pas encore atteinte
+  if (etape &gt;= NB_POSES) { etape = -1; return; }   // séquence terminée
+  delay(300);                           // petite pause entre deux poses
+  for (byte i = 0; i &lt; N; i++)
+    cible[i] = constrain(SEQ[etape][i], MINI[i], MAXI[i]);
+  etape++;
+}</pre></div>
+<p><strong>Troisième ajout</strong>, deux lignes. Dans <code>lireOrdres()</code>, juste après <code>ligne.toUpperCase();</code> :</p>
+<div class="code short"><button type="button">Copier</button><pre>  if (ligne.indexOf('G') &gt;= 0) { etape = 0; return; }    // G : lancer la séquence
+  if (ligne.indexOf('X') &gt;= 0) { etape = -1; return; }   // X : l'arrêter</pre></div>
+<p>Et dans <code>loop()</code>, juste après <code>lireOrdres();</code> :</p>
+<div class="code short"><button type="button">Copier</button><pre>  jouerSequence();</pre></div>
+<p>Téléverse, pose un objet léger (un bouchon, un dé en mousse) à l'endroit de ta première pose, tape <code>G</code>. Le bras descend, serre, remonte, pivote et dépose. Tape <code>X</code> pour l'interrompre : il termine la pose en cours et s'arrête.</p>
+<p>Les angles donnés ici sont des exemples. Les tiens dépendent de ton kit et de ton montage, c'est normal de passer du temps à les ajuster. Grâce à <code>constrain</code>, une pose mal réglée ne dépassera jamais tes butées.</p>
+
+<h2 id="ia"><small>La méthode</small>Ce qu'on a demandé à l'IA, et ce qu'on a vérifié</h2>
+<p>Le code de ce tutoriel a été écrit avec une IA, puis relu. Voici les réflexes à garder pour tes propres projets.</p>
+<ul>
+  <li><strong>Décris ton matériel réel.</strong> Modèle de carte, modèle de servo, numéros de broches, alimentation. Sans ça, l'IA invente un montage qui n'est pas le tien.</li>
+  <li><strong>Impose tes règles de sécurité dans la demande.</strong> Butées réglables, vitesse limitée. L'IA ne sait pas que ta pièce en acrylique casse à 150°.</li>
+  <li><strong>Fais expliquer, puis redis-le avec tes mots.</strong> Si tu ne sais pas dire à quoi sert une ligne, ne la téléverse pas.</li>
+  <li><strong>Teste petit.</strong> Un axe, une faible amplitude, une vitesse lente. On élargit quand ça marche.</li>
+</ul>
+<div class="ask"><b>Pour aller plus loin, à demander ensuite</b>Ajoute une commande « M » qui enregistre la pose actuelle dans une liste, et une commande « R » qui rejoue toutes les poses enregistrées dans l'ordre. Dis-moi combien de poses tiennent dans la mémoire d'un Arduino Uno.</div>
+
+<h2 id="pannes"><small>Dépannage</small>Quand ça ne marche pas</h2>
+<table>
+  <thead><tr><th>Ce que tu observes</th><th>La cause probable</th><th>Quoi faire</th></tr></thead>
+  <tbody>
+    <tr><td>Les servos tremblent ou vibrent en permanence</td><td>Alimentation trop faible, ou masse commune oubliée</td><td>Vérifie le fil GND entre l'Arduino et le rail bleu, le condensateur, et que l'alimentation fournit bien 3 A</td></tr>
+    <tr><td>L'Arduino redémarre dès qu'un moteur bouge</td><td>Les servos sont alimentés par l'Arduino</td><td>Reprends l'étape 3 : fils rouges sur l'alimentation externe uniquement</td></tr>
+    <tr><td>Un servo grogne et chauffe à l'arrêt</td><td>Il force contre une butée ou une vis trop serrée</td><td>Coupe l'alimentation, desserre l'articulation, resserre tes valeurs MINI et MAXI</td></tr>
+    <tr><td>Un axe n'atteint pas la moitié de sa course</td><td>Servo monté sans avoir été centré</td><td>Démonte le palonnier, mets le servo à 90° (étape 1), remonte au milieu</td></tr>
+    <tr><td>Rien ne se passe quand tu tapes un ordre</td><td>Moniteur série mal réglé</td><td>115200 bauds et « Nouvelle ligne » en bas du moniteur</td></tr>
+    <tr><td>Des caractères bizarres s'affichent</td><td>Mauvaise vitesse du port série</td><td>Sélectionne 115200 bauds</td></tr>
+    <tr><td>La pince lâche l'objet</td><td>Objet trop lourd ou trop lisse pour un SG90</td><td>Prends un objet de moins de 30 g, colle un morceau de mousse sur les mâchoires</td></tr>
+  </tbody>
+</table>
+
+<h2 id="suite"><small>Et après</small>Ce que tu peux construire ensuite</h2>
+<ul>
+  <li><strong>Lui apprendre à viser.</strong> Donner au bras une position en centimètres et le laisser calculer ses angles : c'est la cinématique inverse, celle qui anime le bras de notre page d'accueil.</li>
+  <li><strong>Lui donner des yeux.</strong> Une webcam et un modèle de vision pour repérer les objets, c'est le tutoriel « Le bras qui trie par couleur », réservé aux adhérents.</li>
+  <li><strong>Lui parler.</strong> Transformer une phrase dite au micro en ordre pour le bras, c'est le tutoriel « Commander un robot à la voix », réservé aux adhérents.</li>
+</ul>
+
+<div class="box help"><strong>Bloqué, ou envie de montrer ce que tu as fait ?</strong> Écris-nous, on répond à tout le monde. <a class="btn k sm" href="../index.html#contact">Nous écrire <span class="ar">&rarr;</span></a></div>
+<p class="end">Fiche rédigée par l'association Axone, publiée sous licence CC BY-SA 4.0 : tu peux la partager et l'adapter en citant la source et en conservant la même licence. Contact : contact@axone-asso.fr</p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>Axone, association loi 1901 à but non lucratif. Contenus sous licence CC BY-SA 4.0.</span>
+      <span><a href="../index.html#tutos">Tutoriels</a><a href="../index.html#adherer">Adhérer</a><a href="../index.html#contact">Contact</a></span>
+    </div>
+    <div class="mark" aria-hidden="true">Axone</div>
+  </div>
+</footer>
+
+<script>
+{
+document.querySelectorAll('.code button').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copié'; }
+  catch { b.textContent = 'Sélectionne le code'; }
+  setTimeout(() => b.textContent = 'Copier', 1800);
+});
+}
+</script>
+</body>
+</html>

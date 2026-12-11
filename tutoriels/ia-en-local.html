@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faire tourner une IA sur ton PC | Axone</title>
+<meta name="description" content="Tutoriel complet : installer Ollama, choisir un modèle adapté à sa mémoire vive, discuter avec lui dans le terminal et l'appeler depuis un script Python sans rien installer d'autre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tuto.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../index.html" aria-label="Axone, accueil">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="7" y1="19" x2="19" y2="7" stroke="#fff" stroke-width="2"/><circle cx="7" cy="19" r="4.5" fill="#ff4f00"/><circle cx="19" cy="7" r="3.5" fill="#0e0e10" stroke="#fff" stroke-width="2"/></svg>
+    Axone
+  </a>
+  <nav><a href="../index.html#tutos">Tous les tutoriels</a><a href="../index.html#contact">Contact</a></nav>
+  <a class="btn a sm" href="../fiches/ia-en-local.pdf" download>Fiche PDF &darr;</a>
+</header>
+
+<section class="top dark">
+  <div class="wrap">
+    <div class="brand print-only">Axone <span>Fiche tutoriel · IA</span></div>
+    <span class="eye">IA · Débutant</span>
+    <h1>Faire tourner une IA sur ton <i>PC</i></h1>
+    <p class="lead">Installer Ollama, choisir un modèle qui tient dans ta mémoire, discuter avec lui sans connexion et l'appeler depuis un script Python.</p>
+    <ul class="meta">
+      <li>Durée<b>1 h 30</b></li>
+      <li>Matériel<b>Un ordinateur avec 8 Go de mémoire vive ou plus</b></li>
+      <li>Prérequis<b>Savoir installer un logiciel</b></li>
+    </ul>
+    <div class="cta">
+      <a class="btn a dl" href="../fiches/ia-en-local.pdf" download>Télécharger la fiche PDF <span class="ar">&darr;</span></a>
+      <a class="btn o" href="../index.html#tutos">Retour au catalogue</a>
+    </div>
+  </div>
+</section>
+
+<div class="toc"><div class="wrap">
+  <a href="#pourquoi">Pourquoi en local</a><a href="#e1">1. Installer</a><a href="#e2">2. Choisir un modèle</a><a href="#e3">3. Discuter</a><a href="#e4">4. Depuis Python</a><a href="#pannes">Dépannage</a><a href="#suite">Et après</a>
+</div></div>
+
+<article>
+<p class="intro">Une IA qui répond sans connexion internet, sans compte, sans abonnement, et dont aucune de tes phrases ne quitte ton ordinateur : c'est possible sur une machine ordinaire, et ça s'installe en un quart d'heure.</p>
+<p>À la fin de ce tutoriel, tu discutes avec un modèle de langage qui tourne chez toi, tu sais lire la fiche d'un modèle pour savoir s'il passera sur ta machine, et tu as écrit un petit programme Python qui lui parle. On utilise <strong>Ollama</strong>, un logiciel gratuit qui se charge de télécharger les modèles et de les faire tourner.</p>
+
+<h2 id="pourquoi"><small>Avant de commencer</small>Pourquoi en local, et ce que ça ne fait pas</h2>
+<table>
+  <thead><tr><th>Ce que tu gagnes</th><th>Ce que tu acceptes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Vie privée.</strong> Tes demandes sont traitées sur ta machine. Tu peux y coller un brouillon personnel ou un document que tu ne mettrais pas en ligne.</td><td><strong>Des modèles plus petits.</strong> Ce qui tient sur un PC est moins capable que les grands modèles des services en ligne : plus d'erreurs, un français moins sûr, des raisonnements plus courts.</td></tr>
+    <tr><td><strong>Gratuit.</strong> Pas d'abonnement, pas de limite de messages. Tu paies seulement l'électricité.</td><td><strong>La vitesse dépend de ta machine.</strong> Sans carte graphique récente, le texte arrive mot par mot, parfois lentement.</td></tr>
+    <tr><td><strong>Hors ligne.</strong> Une fois le modèle téléchargé, tu n'as plus besoin d'internet.</td><td><strong>Pas d'accès au web.</strong> Le modèle ne connaît que ce qu'il a vu à l'entraînement. Rien sur l'actualité, rien sur toi.</td></tr>
+  </tbody>
+</table>
+<p>Un modèle local est donc très bien pour reformuler, résumer, s'entraîner à écrire des demandes, bricoler des programmes. Il est moins bien pour répondre juste à une question de fait : relis l'étape 4 de <a href="bien-parler-a-une-ia.html">Bien parler à une IA</a>, elle s'applique ici encore plus.</p>
+
+<h3>Vérifie ta mémoire vive</h3>
+<p>La mémoire vive (la RAM) est ce qui décide de tout. Regarde combien tu en as :</p>
+<ul>
+  <li><strong>Windows</strong> : Paramètres, Système, Informations système, ligne « Mémoire RAM installée ».</li>
+  <li><strong>macOS</strong> : menu Pomme, À propos de ce Mac, ligne « Mémoire ».</li>
+  <li><strong>Linux</strong> : tape <code>free -h</code> dans un terminal, colonne « total ».</li>
+</ul>
+<p>Il te faut aussi quelques gigaoctets libres sur le disque : un modèle est un gros fichier.</p>
+
+<h2 id="e1"><small>Étape 1 · 15 minutes</small>Installer Ollama</h2>
+<ol>
+  <li>Va sur <strong>ollama.com</strong>, page de téléchargement, et prends la version de ton système.</li>
+  <li><strong>Windows et macOS</strong> : lance le fichier téléchargé et suis l'installateur. Ollama démarre ensuite tout seul et reste en arrière-plan (une petite icône apparaît près de l'horloge sous Windows, dans la barre de menus sous macOS).</li>
+  <li><strong>Linux</strong> : le site donne une commande d'installation à coller dans un terminal. Copie-la depuis la page officielle, pas depuis un autre site.</li>
+</ol>
+<p>Ouvre maintenant un <strong>terminal</strong>, la fenêtre où l'on tape des commandes. Sous Windows : menu Démarrer, tape « Terminal » ou « PowerShell ». Sous macOS : l'application Terminal. Tape :</p>
+<div class="code short"><button type="button">Copier</button><pre>ollama --version</pre></div>
+<p>Tu dois voir une ligne du type <code>ollama version is</code> suivie d'un numéro. Deuxième vérification : ouvre ton navigateur à l'adresse <code>http://localhost:11434</code>. La page affiche <code>Ollama is running</code>.</p>
+<div class="box"><strong>Ce que tu viens d'installer.</strong> Ollama est un petit <strong>serveur</strong> qui tourne sur ta machine et attend des demandes. <code>localhost</code> veut dire « cet ordinateur-ci », et <code>11434</code> est le numéro de la porte sur laquelle il écoute. Le terminal, à l'étape 3, et ton script Python, à l'étape 4, frappent tous les deux à cette porte. Rien ne sort de ta machine.</div>
+
+<h2 id="e2"><small>Étape 2 · 20 minutes</small>Choisir un modèle adapté à ta machine</h2>
+<p>Ollama ne contient aucun modèle au départ. Tu en choisis un dans le catalogue du site (rubrique des modèles sur ollama.com) et tu le télécharges. Pour bien choisir, il faut comprendre deux mots.</p>
+
+<h3>Les paramètres : la taille du cerveau</h3>
+<p>Un modèle de langage est une immense liste de nombres, réglés un à un pendant l'entraînement. Ces nombres sont ses <strong>paramètres</strong>. Plus il y en a, plus le modèle peut retenir de nuances, et plus il prend de place. On les compte en milliards, et on l'écrit avec un « b » (pour <em>billion</em>, milliard en anglais) : un modèle « 3b » a environ 3 milliards de paramètres, un « 8b » environ 8 milliards. Les tout petits se comptent en millions, avec un « m ».</p>
+
+<h3>La quantification : la précision de chaque nombre</h3>
+<p>À l'origine, chaque paramètre est stocké avec beaucoup de chiffres après la virgule, en général sur 16 bits. <strong>Quantifier</strong> un modèle, c'est arrondir chaque nombre pour le stocker sur moins de bits, souvent 4. C'est comme passer d'une photo en millions de couleurs à une photo en quelques milliers : le fichier est environ quatre fois plus léger, et l'image reste très reconnaissable. Le modèle perd un peu en qualité et gagne énormément en place. C'est ce qui lui permet de tenir sur un PC.</p>
+<p>Les modèles proposés par défaut dans Ollama sont en général déjà quantifiés sur 4 bits. Tu le verras écrit sous la forme <code>Q4</code> suivie de quelques lettres.</p>
+
+<h3>Le tableau pour choisir</h3>
+<p>Ce sont des ordres de grandeur pour des modèles quantifiés sur 4 bits. La taille exacte du fichier est indiquée sur la page de chaque modèle.</p>
+<table>
+  <thead><tr><th>Paramètres</th><th>Taille du fichier</th><th>Mémoire vive</th><th>Ce que tu peux en attendre</th></tr></thead>
+  <tbody>
+    <tr><td>1 milliard ou moins</td><td class="num">1 Go ou moins</td><td>8 Go suffisent largement</td><td>Très rapide. Phrases simples, se trompe souvent. Bien pour tester que tout marche.</td></tr>
+    <tr><td>3 à 4 milliards</td><td class="num">2 à 3 Go</td><td>8 Go</td><td>Le bon point de départ : discuter, reformuler, résumer un texte court.</td></tr>
+    <tr><td>7 à 8 milliards</td><td class="num">4 à 5 Go</td><td>8 Go tout juste, 16 Go à l'aise</td><td>Réponses plus solides, meilleur français.</td></tr>
+    <tr><td>12 à 14 milliards</td><td class="num">7 à 9 Go</td><td>16 Go</td><td>Textes longs, code simple, consignes mieux suivies.</td></tr>
+    <tr><td>27 à 32 milliards</td><td class="num">17 à 20 Go</td><td>32 Go ou plus</td><td>Réservé aux machines bien équipées.</td></tr>
+  </tbody>
+</table>
+<div class="box hot"><strong>La règle.</strong> Le fichier du modèle doit tenir dans ta mémoire vive <strong>libre</strong>, avec au moins 2 Go de marge. Ton système et ton navigateur en occupent déjà plusieurs. Avec 8 Go, vise un fichier de 2 à 3 Go. Si le modèle ne tient pas, ta machine se rabat sur le disque, bien plus lent, et chaque mot met plusieurs secondes à sortir.</div>
+<div class="box"><strong>Et la carte graphique ?</strong> Si ton ordinateur en a une, Ollama s'en sert tout seul et les réponses vont beaucoup plus vite. C'est alors la mémoire de la carte qui compte en premier. Si tu n'en as pas, tout marche quand même avec le processeur, plus lentement.</div>
+
+<h3>Télécharger ton premier modèle</h3>
+<p>Dans ce tutoriel on prend <code>llama3.2</code>, un modèle d'environ 3 milliards de paramètres dont le fichier pèse 2 Go : il passe sur une machine à 8 Go. Le catalogue change vite. Si tu en choisis un autre, remplace simplement le nom dans toutes les commandes qui suivent.</p>
+<div class="code short"><button type="button">Copier</button><pre>ollama pull llama3.2</pre></div>
+<p>Une barre de progression avance. Selon ta connexion, compte de quelques minutes à une demi-heure. Vérifie ensuite ce que tu as sur le disque, puis demande sa fiche au modèle :</p>
+<div class="code short"><button type="button">Copier</button><pre>ollama list
+ollama show llama3.2</pre></div>
+<p>La première commande liste tes modèles avec leur taille. La seconde affiche, entre autres, ces deux lignes :</p>
+<div class="code short"><button type="button">Copier</button><pre>parameters          3.2B
+quantization        Q4_K_M</pre></div>
+<p>Tu sais maintenant les lire : 3,2 milliards de paramètres, quantifiés sur 4 bits.</p>
+<div class="box"><strong>Lire un nom de modèle.</strong> Un nom s'écrit <code>famille:variante</code>. La variante indique le plus souvent la taille : <code>gemma3:270m</code> est la version à 270 millions de paramètres de la famille gemma3. Sans variante, Ollama prend celle par défaut. Si la page d'un modèle indique qu'il est « cloud », il tourne sur des serveurs distants et pas chez toi : ce n'est pas ce qu'on cherche ici.</div>
+
+<h2 id="e3"><small>Étape 3 · 20 minutes</small>Discuter en local dans le terminal</h2>
+<div class="code short"><button type="button">Copier</button><pre>ollama run llama3.2</pre></div>
+<p>Le modèle se charge en mémoire (quelques secondes la première fois), puis une invite <code>&gt;&gt;&gt;</code> apparaît. Écris ta demande, appuie sur Entrée, et la réponse s'affiche au fur et à mesure.</p>
+<div class="ask"><b>Pour commencer</b>Explique-moi en trois phrases simples ce qu'est la mémoire vive d'un ordinateur, puis donne une comparaison avec un objet de la vie courante.</div>
+<p>Dans la discussion, quelques commandes spéciales commencent par une barre oblique :</p>
+<table>
+  <thead><tr><th>Tu tapes</th><th>Ce que ça fait</th></tr></thead>
+  <tbody>
+    <tr><td><code>/?</code></td><td>Affiche l'aide et la liste des commandes.</td></tr>
+    <tr><td><code>/clear</code></td><td>Efface le fil de la discussion : le modèle oublie ce qui a été dit.</td></tr>
+    <tr><td><code>"""</code></td><td>Ouvre un message sur plusieurs lignes. Retape <code>"""</code> pour le fermer et l'envoyer. Pratique pour coller un texte.</td></tr>
+    <tr><td><code>/bye</code></td><td>Quitte la discussion.</td></tr>
+  </tbody>
+</table>
+<p>Tu peux aussi poser une seule question sans entrer dans la discussion, en la mettant entre guillemets. Ajoute <code>--verbose</code> pour afficher les temps de calcul :</p>
+<div class="code short"><button type="button">Copier</button><pre>ollama run llama3.2 "Donne trois idées de projets de robotique pour débuter." --verbose</pre></div>
+<p>Après la réponse, repère la ligne <code>eval rate</code> : c'est ta vitesse, en <em>tokens</em> par seconde (un token est un morceau de mot). Si le texte sort plus lentement que tu ne lis, prends un modèle plus petit.</p>
+
+<h3>Les commandes à connaître</h3>
+<table>
+  <thead><tr><th>Commande</th><th>À quoi elle sert</th></tr></thead>
+  <tbody>
+    <tr><td><code>ollama list</code></td><td>Les modèles présents sur ton disque, avec leur taille.</td></tr>
+    <tr><td><code>ollama ps</code></td><td>Les modèles chargés en mémoire en ce moment. La colonne <code>PROCESSOR</code> dit si c'est la carte graphique (GPU) ou le processeur (CPU) qui travaille.</td></tr>
+    <tr><td><code>ollama stop llama3.2</code></td><td>Décharge le modèle de la mémoire tout de suite. Sinon il se décharge seul après quelques minutes sans demande.</td></tr>
+    <tr><td><code>ollama rm llama3.2</code></td><td>Supprime le modèle du disque pour récupérer la place.</td></tr>
+  </tbody>
+</table>
+
+<div class="box"><strong>Exercice (10 minutes).</strong> Pose trois demandes à ton modèle et note ce que tu observes. Une reformulation : colle un message que tu as écrit et demande une version plus courte. Une explication : une notion que tu connais bien, pour pouvoir juger. Une question de fait précise : la date d'un événement, la population de ta commune. Vérifie cette dernière ailleurs. Tu verras vite où ton modèle est utile et où il invente. Puis coupe ta connexion internet et repose une question : il répond toujours.</div>
+
+<h2 id="e4"><small>Étape 4 · 35 minutes</small>L'appeler depuis un script Python</h2>
+<p>Discuter dans un terminal, c'est bien. Mais le vrai intérêt d'un modèle local, c'est de le brancher sur tes propres programmes : trier des notes, résumer des fichiers, donner la parole à un robot. On le fait en Python, avec ce qui est livré d'origine dans Python : <strong>rien à installer, pas de pip</strong>.</p>
+<p>Vérifie que Python 3 est là en tapant <code>python --version</code> dans le terminal (<code>python3 --version</code> sous macOS et Linux). S'il manque, l'étape 1 du tutoriel <a href="python-avec-ia.html">Python en duo avec l'IA</a> explique comment l'installer.</p>
+
+<h3>Comment on parle à Ollama</h3>
+<p>Ton script envoie un message à l'adresse <code>http://localhost:11434/api/chat</code>. Ce message est écrit en JSON, un format de texte très simple fait d'accolades, de noms et de valeurs. Il contient trois informations :</p>
+<div class="code short"><button type="button">Copier</button><pre>{
+  "model": "llama3.2",
+  "messages": [
+    {"role": "user", "content": "Bonjour !"}
+  ],
+  "stream": false
+}</pre></div>
+<ul>
+  <li><strong><code>model</code></strong> : le nom du modèle, tel que l'affiche <code>ollama list</code>.</li>
+  <li><strong><code>messages</code></strong> : la conversation, sous forme de liste. Chaque message a un rôle (<code>user</code> pour toi, <code>assistant</code> pour le modèle, <code>system</code> pour une consigne générale) et un contenu.</li>
+  <li><strong><code>stream</code></strong> : avec <code>false</code>, Ollama renvoie la réponse d'un seul bloc quand elle est finie. C'est le plus simple pour débuter.</li>
+</ul>
+<p>Ollama répond lui aussi en JSON. Le texte qui nous intéresse se trouve dans <code>message</code>, puis <code>content</code>.</p>
+
+<h3>Premier script : une question, une réponse</h3>
+<p>Crée un dossier, et dedans un fichier <code>demander.py</code> avec ce contenu :</p>
+<div class="code short"><button type="button">Copier</button><pre>import json
+import urllib.request
+
+URL = "http://localhost:11434/api/chat"
+MODELE = "llama3.2"      # le nom exact affiché par « ollama list »
+
+
+def demander(messages):
+    """Envoie la conversation à Ollama et renvoie le texte de la réponse."""
+    corps = json.dumps({"model": MODELE, "messages": messages, "stream": False})
+    requete = urllib.request.Request(
+        URL,
+        data=corps.encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(requete) as reponse:
+        return json.load(reponse)["message"]["content"]
+
+
+question = "Explique en deux phrases ce qu'est un servomoteur."
+print(demander([{"role": "user", "content": question}]))</pre></div>
+<p>Dans le terminal, place-toi dans le dossier et lance :</p>
+<div class="code short"><button type="button">Copier</button><pre>python demander.py</pre></div>
+<p>Après quelques secondes, la réponse du modèle s'affiche. Ce que fait chaque partie :</p>
+<ul>
+  <li><strong><code>json.dumps(...)</code></strong> transforme le dictionnaire Python en texte JSON, celui que tu as vu plus haut.</li>
+  <li><strong><code>urllib.request.Request(...)</code></strong> prépare l'envoi. Le fait de fournir <code>data</code> en fait une requête de type POST, celle qui sert à envoyer des données. <code>.encode("utf-8")</code> convertit le texte en octets, accents compris.</li>
+  <li><strong><code>urlopen(requete)</code></strong> envoie, attend, et récupère la réponse. Le script reste bloqué sur cette ligne pendant que le modèle écrit.</li>
+  <li><strong><code>json.load(reponse)["message"]["content"]</code></strong> relit le JSON reçu et en sort le texte.</li>
+</ul>
+
+<h3>Deuxième script : une vraie discussion</h3>
+<p>Un modèle de langage n'a aucune mémoire d'un appel à l'autre. Pour qu'il se souvienne du début de la discussion, c'est <strong>ton script</strong> qui doit lui renvoyer tout l'historique à chaque fois. Crée <code>discussion.py</code> :</p>
+<div class="code"><button type="button">Copier</button><pre>import json
+import urllib.error
+import urllib.request
+
+URL = "http://localhost:11434/api/chat"
+MODELE = "llama3.2"      # le nom exact affiché par « ollama list »
+CONSIGNE = "Tu es un assistant qui répond en français, en trois phrases maximum."
+
+
+def demander(messages):
+    """Envoie la conversation à Ollama et renvoie le texte de la réponse."""
+    corps = json.dumps({"model": MODELE, "messages": messages, "stream": False})
+    requete = urllib.request.Request(
+        URL,
+        data=corps.encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(requete) as reponse:
+        return json.load(reponse)["message"]["content"]
+
+
+# L'historique : c'est lui qui donne de la mémoire à la discussion
+messages = [{"role": "system", "content": CONSIGNE}]
+
+print("Discussion avec", MODELE, "(ligne vide pour quitter)")
+while True:
+    texte = input("\nToi : ").strip()
+    if texte == "":
+        break
+    messages.append({"role": "user", "content": texte})
+    try:
+        reponse = demander(messages)
+    except urllib.error.HTTPError as erreur:
+        print("Ollama a refusé la demande :", erreur.read().decode("utf-8"))
+        break
+    except urllib.error.URLError:
+        print("Ollama ne répond pas. Est-il bien lancé ?")
+        break
+    messages.append({"role": "assistant", "content": reponse})
+    print("\nIA :", reponse)</pre></div>
+<p>Lance-le avec <code>python discussion.py</code>. Dis-lui ton prénom, puis demande-lui deux messages plus tard comment tu t'appelles : il s'en souvient.</p>
+<h3>Ce qu'il faut comprendre</h3>
+<ul>
+  <li><strong>La liste <code>messages</code> est la mémoire.</strong> On y ajoute ta demande, puis la réponse du modèle, et on renvoie le tout au tour suivant. Supprime la ligne <code>messages.append({"role": "assistant", ...})</code> et relance : le modèle oublie ce qu'il a dit.</li>
+  <li><strong>Le message <code>system</code></strong> est la consigne permanente. Change <code>CONSIGNE</code> pour lui donner un rôle : professeur d'anglais qui corrige tes phrases, personnage qui répond en rimes, assistant qui ne répond que par oui ou non.</li>
+  <li><strong>Les deux <code>except</code></strong> remplacent les messages d'erreur obscurs par une phrase claire : soit Ollama a répondu qu'il y a un problème (le plus souvent un nom de modèle inexact), soit il n'a pas répondu du tout.</li>
+  <li><strong>Plus la discussion est longue, plus chaque réponse est lente</strong>, puisque le modèle relit tout. Au-delà d'une certaine longueur, il perd le début. Pour repartir de zéro, relance le script.</li>
+</ul>
+
+<h3>Faire évoluer ton script avec une IA</h3>
+<p>Tu as une base qui marche : c'est le meilleur point de départ pour demander des améliorations. Colle ton script dans la demande, et demande un seul changement à la fois.</p>
+<div class="ask"><b>À demander</b>Voici mon script Python qui appelle Ollama en local avec urllib. Modifie-le pour qu'il lise le fichier texte dont je donne le nom en argument et qu'il m'en affiche un résumé en cinq points. Garde uniquement la bibliothèque standard, n'ajoute aucune installation. Explique-moi chaque ligne que tu as changée.</div>
+<div class="ask"><b>À demander ensuite</b>Modifie la fonction demander pour afficher la réponse au fur et à mesure qu'elle arrive, avec "stream" à true. Explique-moi dans quel format Ollama envoie alors les morceaux de réponse.</div>
+<p>Teste chaque version avant de demander la suivante. Si le script ne marche plus, tu sais que c'est le dernier changement.</p>
+
+<h2 id="pannes"><small>Dépannage</small>Quand ça ne marche pas</h2>
+<table>
+  <thead><tr><th>Ce que tu observes</th><th>La cause probable</th><th>Quoi faire</th></tr></thead>
+  <tbody>
+    <tr><td>Le terminal ne connaît pas la commande <code>ollama</code></td><td>Terminal ouvert avant la fin de l'installation</td><td>Ferme le terminal et rouvre-le. Si ça ne suffit pas, redémarre l'ordinateur</td></tr>
+    <tr><td>Le texte sort très lentement, un mot toutes les quelques secondes</td><td>Modèle trop gros pour ta mémoire libre</td><td>Ferme le navigateur et les gros logiciels, ou prends un modèle plus petit (étape 2)</td></tr>
+    <tr><td>Tout l'ordinateur ralentit après une discussion</td><td>Le modèle est encore chargé en mémoire</td><td><code>ollama stop</code> suivi du nom du modèle, ou attends quelques minutes</td></tr>
+    <tr><td>Le script affiche « Ollama ne répond pas »</td><td>Le serveur Ollama n'est pas lancé</td><td>Lance l'application Ollama, puis vérifie <code>http://localhost:11434</code> dans le navigateur</td></tr>
+    <tr><td>Le script affiche <code>model ... not found</code></td><td>Le nom dans <code>MODELE</code> n'est pas celui d'un modèle téléchargé</td><td>Tape <code>ollama list</code> et recopie le nom exact</td></tr>
+    <tr><td>Le modèle répond en anglais</td><td>Petit modèle, surtout entraîné sur de l'anglais</td><td>Ajoute « Réponds toujours en français » dans la consigne, ou essaie un modèle plus gros</td></tr>
+    <tr><td>Il affirme des choses fausses</td><td>Limite normale d'un petit modèle</td><td>Garde-le pour reformuler et résumer, et vérifie tous les faits ailleurs</td></tr>
+    <tr><td>Le disque est plein</td><td>Plusieurs modèles téléchargés</td><td><code>ollama list</code> pour voir les tailles, <code>ollama rm</code> pour supprimer ceux qui ne servent plus</td></tr>
+  </tbody>
+</table>
+
+<h2 id="suite"><small>Et après</small>Ce que tu peux construire ensuite</h2>
+<ul>
+  <li><strong>Comparer deux modèles.</strong> Télécharge un modèle d'une autre taille, pose-leur les trois mêmes demandes et note les différences de qualité et de vitesse. C'est la meilleure façon de sentir ce que changent les paramètres.</li>
+  <li><strong>Mieux lui parler.</strong> Un petit modèle pardonne moins les demandes floues qu'un grand. Les quatre ingrédients du tutoriel <a href="bien-parler-a-une-ia.html">Bien parler à une IA</a> font ici une vraie différence.</li>
+  <li><strong>Aller plus loin en Python.</strong> Pour comprendre chaque ligne des scripts de l'étape 4 et écrire les tiens, suis <a href="python-avec-ia.html">Python en duo avec l'IA</a>.</li>
+</ul>
+
+<div class="box help"><strong>Bloqué, ou envie de montrer ce que tu as fait ?</strong> Écris-nous, on répond à tout le monde. <a class="btn k sm" href="../index.html#contact">Nous écrire <span class="ar">&rarr;</span></a></div>
+<p class="end">Fiche rédigée par l'association Axone, publiée sous licence CC BY-SA 4.0 : tu peux la partager et l'adapter en citant la source et en conservant la même licence. Contact : contact@axone-asso.fr</p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>Axone, association loi 1901 à but non lucratif. Contenus sous licence CC BY-SA 4.0.</span>
+      <span><a href="../index.html#tutos">Tutoriels</a><a href="../index.html#adherer">Adhérer</a><a href="../index.html#contact">Contact</a></span>
+    </div>
+    <div class="mark" aria-hidden="true">Axone</div>
+  </div>
+</footer>
+
+<script>
+{
+document.querySelectorAll('.code button').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copié'; }
+  catch { b.textContent = 'Sélectionne le code'; }
+  setTimeout(() => b.textContent = 'Copier', 1800);
+});
+}
+</script>
+</body>
+</html>

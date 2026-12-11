@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ton premier chatbot en Python | Axone</title>
+<meta name="description" content="Tutoriel complet : écrire en Python un chatbot qui parle à un modèle local avec Ollama, garde le fil de la conversation, joue un rôle et répond à partir d'un document.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tuto.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../index.html" aria-label="Axone, accueil">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="7" y1="19" x2="19" y2="7" stroke="#fff" stroke-width="2"/><circle cx="7" cy="19" r="4.5" fill="#ff4f00"/><circle cx="19" cy="7" r="3.5" fill="#0e0e10" stroke="#fff" stroke-width="2"/></svg>
+    Axone
+  </a>
+  <nav><a href="../index.html#tutos">Tous les tutoriels</a><a href="../index.html#contact">Contact</a></nav>
+  <a class="btn a sm" href="../fiches/premier-chatbot.pdf" download>Fiche PDF &darr;</a>
+</header>
+
+<section class="top dark">
+  <div class="wrap">
+    <div class="brand print-only">Axone <span>Fiche tutoriel · Code</span></div>
+    <span class="eye">Code · Intermédiaire</span>
+    <h1>Ton premier <i>chatbot</i> en Python</h1>
+    <p class="lead">Appeler un modèle depuis ton propre programme, lui faire garder le fil, lui donner un rôle et le faire répondre à partir d'un de tes documents.</p>
+    <ul class="meta">
+      <li>Durée<b>3 heures environ</b></li>
+      <li>Matériel<b>Un ordinateur, Python 3, Ollama et un modèle</b></li>
+      <li>Prérequis<b>Savoir lancer un script Python</b></li>
+    </ul>
+    <div class="cta">
+      <a class="btn a dl" href="../fiches/premier-chatbot.pdf" download>Télécharger la fiche PDF <span class="ar">&darr;</span></a>
+      <a class="btn o" href="../index.html#tutos">Retour au catalogue</a>
+    </div>
+  </div>
+</section>
+
+<div class="toc"><div class="wrap">
+  <a href="#avant">Avant de commencer</a><a href="#e1">1. Appeler le modèle</a><a href="#e2">2. Garder le fil</a><a href="#e3">3. Un rôle</a><a href="#e4">4. Un document</a><a href="#final">Programme final</a><a href="#ia">La méthode</a><a href="#pannes">Dépannage</a>
+</div></div>
+
+<article>
+<p class="intro">Un chatbot, ce n'est pas de la magie : c'est un programme qui envoie du texte à un modèle de langage, récupère sa réponse, et recommence. Une fois que tu as écrit cette boucle toi-même, tu comprends comment fonctionnent tous les assistants que tu utilises.</p>
+<p>À la fin de ce tutoriel, tu as un chatbot dans ton terminal. Il tourne entièrement sur ton ordinateur, il se souvient de ce que tu lui as dit, il tient le rôle que tu lui donnes, et il répond aux questions sur un fichier texte en disant quand la réponse n'y est pas. Le tout en moins de cent lignes de Python, sans rien installer de plus.</p>
+
+<div class="box"><strong>Trois mots à connaître.</strong> Le <strong>modèle</strong> est le fichier qui produit le texte. <strong>Ollama</strong> est le logiciel qui le fait tourner sur ta machine et attend des demandes. Ton <strong>programme</strong> envoie ces demandes et affiche les réponses. Le chatbot, c'est ton programme.</div>
+
+<h2 id="avant"><small>Avant de commencer · 15 minutes</small>Vérifier que tout est prêt</h2>
+<p>Ce tutoriel suppose qu'Ollama est installé avec au moins un modèle. Si ce n'est pas fait, commence par le tutoriel <a href="ia-en-local.html">Faire tourner une IA sur ton PC</a>, puis reviens ici.</p>
+<p>Ouvre un terminal et tape ces deux commandes :</p>
+<div class="code short"><button type="button">Copier</button><pre>python --version
+ollama list</pre></div>
+<table>
+  <thead><tr><th>Commande</th><th>Ce que tu dois voir</th><th>Sinon</th></tr></thead>
+  <tbody>
+    <tr><td><code>python --version</code></td><td>Un numéro qui commence par 3, par exemple <code>Python 3.11</code></td><td>Sur macOS et Linux, essaie <code>python3</code> à la place de <code>python</code>, ici et dans toute la suite</td></tr>
+    <tr><td><code>ollama list</code></td><td>Un tableau avec au moins une ligne. La colonne <code>NAME</code> donne le nom exact de ton modèle</td><td>Reprends le tutoriel d'installation</td></tr>
+  </tbody>
+</table>
+<p>Note le nom de ton modèle tel qu'il est écrit dans la colonne <code>NAME</code>. Dans nos exemples c'est <code>llama3.2</code>. Si le tien s'appelle autrement, tu le changeras à un seul endroit : la constante <code>MODELE</code> en haut de chaque fichier.</p>
+<p>Dernière vérification : ouvre <code>http://localhost:11434</code> dans ton navigateur. Tu dois lire « Ollama is running ». C'est à cette adresse que ton programme va parler.</p>
+<p>Crée un dossier <code>chatbot</code> pour ce projet. Tous les fichiers du tutoriel vont dedans.</p>
+
+<h2 id="e1"><small>Étape 1 · 30 minutes</small>Appeler le modèle depuis Python</h2>
+<p>Ollama écoute sur ton ordinateur à l'adresse <code>http://localhost:11434</code>. Pour discuter avec un modèle, on envoie une demande à <code>/api/chat</code>. La demande est un texte au format JSON qui contient trois choses :</p>
+<ul>
+  <li><strong><code>model</code></strong> : le nom du modèle à utiliser.</li>
+  <li><strong><code>messages</code></strong> : la liste des messages de la conversation. Chaque message a un <code>role</code> (qui parle) et un <code>content</code> (ce qui est dit).</li>
+  <li><strong><code>stream</code></strong> : mis à <code>false</code>, il demande la réponse en un seul bloc. Sans ça, Ollama l'envoie morceau par morceau, ce qui est plus compliqué à lire.</li>
+</ul>
+<p>Python sait faire tout cela sans bibliothèque à installer : <code>json</code> fabrique et lit le JSON, <code>urllib.request</code> envoie la demande. Crée le fichier <code>appel.py</code> :</p>
+<div class="code short"><button type="button">Copier</button><pre>import json
+import urllib.request
+
+MODELE = "llama3.2"   # le nom affiché par « ollama list »
+URL = "http://localhost:11434/api/chat"
+
+
+def demander(messages):
+    """Envoie la liste de messages au modèle et renvoie le texte de sa réponse."""
+    corps = json.dumps({"model": MODELE, "messages": messages, "stream": False})
+    requete = urllib.request.Request(
+        URL,
+        data=corps.encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(requete) as reponse:
+        return json.loads(reponse.read())["message"]["content"]
+
+
+question = {"role": "user", "content": "Explique en une phrase ce qu'est une API."}
+print(demander([question]))</pre></div>
+<p>Lance-le depuis ton dossier :</p>
+<div class="code short"><button type="button">Copier</button><pre>python appel.py</pre></div>
+<p>Après quelques secondes, une phrase s'affiche. Le premier appel est le plus lent : Ollama doit charger le modèle en mémoire. Les suivants vont plus vite.</p>
+<h3>Ce qu'il faut comprendre</h3>
+<ul>
+  <li><strong><code>json.dumps(...)</code></strong> transforme le dictionnaire Python en texte JSON. <code>.encode("utf-8")</code> le transforme en octets, la forme sous laquelle il voyage.</li>
+  <li><strong><code>urllib.request.Request(URL, data=...)</code></strong> prépare la demande. Dès qu'on fournit <code>data</code>, c'est un envoi (une requête POST).</li>
+  <li><strong><code>json.loads(reponse.read())</code></strong> fait le chemin inverse : le JSON reçu redevient un dictionnaire. Le texte du modèle est rangé dans <code>["message"]["content"]</code>.</li>
+  <li><strong><code>demander(messages)</code></strong> reçoit une <em>liste</em> de messages, même s'il n'y en a qu'un. C'est ce qui va tout permettre à l'étape suivante.</li>
+</ul>
+<p>Change la question, relance, recommence. Pose deux fois la même : la réponse n'est pas mot pour mot la même, c'est normal, un modèle tire ses mots avec une part de hasard.</p>
+
+<h2 id="e2"><small>Étape 2 · 40 minutes</small>Garder le fil de la conversation</h2>
+<p>Fais une expérience avec <code>appel.py</code>. Pose la question « Je m'appelle Lina. » puis, au lancement suivant, « Comment je m'appelle ? ». Le modèle ne sait pas. Chaque appel repart de zéro.</p>
+<div class="box hot"><strong>La règle.</strong> Le modèle ne se souvient de rien. Tout ce qu'il sait de la conversation, c'est ce que ton programme lui renvoie à chaque appel. La mémoire d'un chatbot, c'est une liste Python que tu tiens toi-même.</div>
+<p>La solution tient en trois gestes : on garde une liste <code>messages</code>, on y ajoute chaque question avec le rôle <code>user</code>, on y ajoute chaque réponse avec le rôle <code>assistant</code>, et on renvoie la liste entière à chaque tour.</p>
+<p>Copie <code>appel.py</code> sous le nom <code>discussion.py</code>. Garde tout le haut du fichier (les imports, les constantes, la fonction <code>demander</code>) et remplace les deux dernières lignes par ceci :</p>
+<div class="code short"><button type="button">Copier</button><pre>messages = []   # toute la conversation, dans l'ordre
+
+while True:
+    texte = input("Toi : ").strip()
+    if texte.lower() == "quitter":
+        break
+    if not texte:
+        continue
+    messages.append({"role": "user", "content": texte})
+    reponse = demander(messages)          # on envoie TOUT l'historique
+    messages.append({"role": "assistant", "content": reponse})
+    print("Bot :", reponse)</pre></div>
+<p>Lance <code>python discussion.py</code>, dis ton prénom, puis demande-le. Cette fois, il répond. Tape <code>quitter</code> pour sortir.</p>
+<h3>Ce qu'il faut comprendre</h3>
+<ul>
+  <li><strong>L'ordre compte.</strong> La liste alterne <code>user</code>, <code>assistant</code>, <code>user</code>, <code>assistant</code>. Le modèle relit tout depuis le début à chaque tour, puis écrit la suite.</li>
+  <li><strong>Si tu oublies d'ajouter la réponse</strong> à la liste, le modèle ne voit plus que tes questions. Il ne sait plus ce qu'il t'a dit. Essaie en commentant la ligne, tu verras le résultat.</li>
+  <li><strong>Plus la conversation est longue, plus chaque appel est lourd</strong>, puisque tout est renvoyé. On y revient à l'étape 4.</li>
+</ul>
+
+<h2 id="e3"><small>Étape 3 · 25 minutes</small>Lui donner un rôle</h2>
+<p>Il existe un troisième rôle de message : <code>system</code>. C'est une consigne placée tout au début de la liste. L'utilisateur ne la voit pas, mais le modèle la lit avant tout le reste. C'est là qu'on décide du ton, de la langue, de ce que le chatbot fait et ne fait pas.</p>
+<p>Dans <code>discussion.py</code>, remplace la ligne <code>messages = []</code> par :</p>
+<div class="code short"><button type="button">Copier</button><pre>ROLE = (
+    "Tu es un assistant qui répond en français, en phrases courtes. "
+    "Quand tu ne sais pas, tu le dis."
+)
+
+messages = [{"role": "system", "content": ROLE}]</pre></div>
+<p>Relance et compare : les réponses sont plus courtes. Maintenant change <code>ROLE</code> et observe. Quelques idées :</p>
+<ul>
+  <li>« Tu es un professeur de maths patient. Tu ne donnes jamais la réponse directement : tu poses une question qui aide l'élève à avancer. »</li>
+  <li>« Tu es un correcteur. On te donne une phrase, tu renvoies la phrase corrigée, puis une ligne qui explique la faute. Rien d'autre. »</li>
+  <li>« Tu réponds toujours en trois points numérotés, jamais plus. »</li>
+</ul>
+<p>Un bon message système est précis : il dit qui est le chatbot, pour qui il travaille, sous quelle forme il répond, et ce qu'il doit faire quand il ne sait pas. Un petit modèle suit moins bien les consignes qu'un gros. Si la tienne n'est pas respectée, raccourcis-la et garde l'essentiel.</p>
+<div class="box"><strong>Un rôle n'est pas une serrure.</strong> Le message système oriente le modèle, il ne l'enferme pas. Un utilisateur insistant peut souvent le faire sortir de son rôle. Ne mets jamais dans un message système une information qui doit rester secrète.</div>
+
+<h2 id="e4"><small>Étape 4 · 50 minutes</small>Le faire répondre à partir d'un document</h2>
+<p>Ton modèle ne connaît ni le règlement de ton club, ni tes notes de cours. Pour qu'il réponde dessus, la méthode la plus simple est aussi la plus directe : on colle le texte du document dans le message système, avec une consigne stricte.</p>
+<p>Crée un fichier <code>club.txt</code> dans ton dossier, enregistré en UTF-8, avec un petit texte dont tu connais les réponses. Par exemple :</p>
+<div class="code short"><button type="button">Copier</button><pre>Club photo du quartier des Tilleuls
+
+Le club se réunit le mardi de 18 h 30 à 20 h 30, à la maison de quartier, salle B.
+La cotisation est de 25 euros par an. Elle est gratuite pour les moins de 18 ans.
+Le club organise une sortie par mois, le premier samedi du mois.
+La prochaine exposition a lieu du 14 au 22 juin, dans le hall de la médiathèque.
+Pour s'inscrire, il faut écrire à la responsable, Mme Lefort, ou passer un mardi.</pre></div>
+<p>La consigne qu'on ajoute au rôle contient deux choses importantes : l'ordre de s'en tenir au document, et la phrase exacte à répondre quand l'information manque. Sans cette deuxième partie, le modèle comble les trous en inventant.</p>
+<div class="code short"><button type="button">Copier</button><pre>CONSIGNE_DOCUMENT = """
+Réponds uniquement à partir du document ci-dessous.
+Si la réponse n'est pas dans le document, réponds exactement :
+« Ce n'est pas dans le document. » N'invente rien.
+
+--- DÉBUT DU DOCUMENT ---
+{texte}
+--- FIN DU DOCUMENT ---"""</pre></div>
+<p>Les lignes <code>--- DÉBUT ---</code> et <code>--- FIN ---</code> servent à montrer au modèle où commence et où finit le texte, pour qu'il ne le confonde pas avec tes consignes. Le <code>{texte}</code> sera remplacé par le contenu du fichier.</p>
+
+<h3>La limite : la taille du contexte</h3>
+<p>Un modèle ne peut pas lire une quantité illimitée de texte. Tout ce que tu lui envoies (message système, document, historique) plus sa réponse doit tenir dans sa <strong>fenêtre de contexte</strong>. Elle se mesure en <strong>tokens</strong>, des morceaux de mots. En français, compte en gros 3 à 4 caractères par token : c'est un ordre de grandeur, il varie d'un modèle à l'autre.</p>
+<p>Deux choses à savoir :</p>
+<ul>
+  <li><strong>Quand ça déborde, rien ne te prévient.</strong> Une partie du texte est coupée et le modèle répond comme si elle n'avait jamais existé.</li>
+  <li><strong>La taille se règle.</strong> Dans la demande, l'option <code>num_ctx</code> fixe la taille du contexte en tokens. La valeur par défaut dépend de ta version d'Ollama. Plus tu l'augmentes, plus le modèle consomme de mémoire et plus il est lent.</li>
+</ul>
+<p>Dans le programme final, on demande un contexte de 8192 tokens et on refuse tout document de plus de 15 000 caractères. Cela laisse de la place pour la conversation. Ollama renvoie aussi, avec chaque réponse, le nombre de tokens qu'il a lus (<code>prompt_eval_count</code>) : on s'en sert pour afficher une alerte quand le contexte est presque plein.</p>
+<p>Enfin, pour que l'historique ne grossisse pas sans fin, on ne garde que le message système et les 20 derniers messages. Le chatbot oublie donc le début d'une très longue discussion, mais jamais le document.</p>
+<div class="box"><strong>Et pour un document de 200 pages ?</strong> Il ne tient pas dans le contexte. La technique consiste alors à découper le texte en passages, à retrouver les passages qui parlent de la question, et à n'envoyer que ceux-là. Elle s'appelle RAG (génération augmentée par la recherche). Ce que tu fais ici en est la version la plus simple, et elle suffit pour quelques pages.</div>
+
+<h2 id="final"><small>Le programme final · 20 minutes</small>Tout assembler</h2>
+<p>Voici le chatbot complet. Il reprend les quatre étapes, avec en plus des messages d'erreur lisibles quand Ollama ne répond pas. Crée le fichier <code>chatbot.py</code> :</p>
+<div class="code"><button type="button">Copier</button><pre>"""Un chatbot dans le terminal, qui parle à un modèle local via Ollama.
+
+    python chatbot.py              discussion libre
+    python chatbot.py notes.txt    il répond à partir du fichier
+"""
+import json
+import sys
+import urllib.error
+import urllib.request
+
+# ---------- Réglages ----------
+MODELE = "llama3.2"        # le nom affiché par « ollama list »
+URL = "http://localhost:11434/api/chat"
+CONTEXTE = 8192            # taille du contexte demandée à Ollama, en tokens
+MAX_CARACTERES = 15000     # au-delà, on refuse le document : il ne tiendrait pas
+MEMOIRE = 20               # nombre de messages récents que l'on garde
+
+ROLE = (
+    "Tu es un assistant qui répond en français, en phrases courtes. "
+    "Quand tu ne sais pas, tu le dis."
+)
+
+CONSIGNE_DOCUMENT = """
+Réponds uniquement à partir du document ci-dessous.
+Si la réponse n'est pas dans le document, réponds exactement :
+« Ce n'est pas dans le document. » N'invente rien.
+
+--- DÉBUT DU DOCUMENT ---
+{texte}
+--- FIN DU DOCUMENT ---"""
+
+
+def demander(messages):
+    """Envoie la conversation au modèle. Renvoie (texte, tokens lus par le modèle)."""
+    corps = json.dumps({
+        "model": MODELE,
+        "messages": messages,
+        "stream": False,                      # une seule réponse, complète
+        "options": {"num_ctx": CONTEXTE},
+    })
+    requete = urllib.request.Request(
+        URL,
+        data=corps.encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(requete) as reponse:
+        donnees = json.loads(reponse.read())
+    return donnees["message"]["content"], donnees.get("prompt_eval_count", 0)
+
+
+def message_systeme():
+    """Construit le premier message : le rôle, plus le document s'il y en a un."""
+    if len(sys.argv) &lt; 2:
+        return ROLE
+    with open(sys.argv[1], encoding="utf-8") as fichier:
+        texte = fichier.read()
+    if len(texte) &gt; MAX_CARACTERES:
+        sys.exit(f"Document trop long : {len(texte)} caractères, "
+                 f"maximum {MAX_CARACTERES}. Coupe-le en plusieurs fichiers.")
+    print(f"Document chargé : {sys.argv[1]} ({len(texte)} caractères)")
+    return ROLE + CONSIGNE_DOCUMENT.format(texte=texte)
+
+
+def main():
+    messages = [{"role": "system", "content": message_systeme()}]
+    print("Écris ta question. Tape « quitter » pour arrêter.")
+
+    while True:
+        try:
+            texte = input("\nToi : ").strip()
+        except (EOFError, KeyboardInterrupt):     # Ctrl+C ou fin de l'entrée
+            break
+        if texte.lower() == "quitter":
+            break
+        if not texte:
+            continue
+
+        messages.append({"role": "user", "content": texte})
+        try:
+            reponse, tokens = demander(messages)
+        except urllib.error.HTTPError as erreur:  # Ollama répond, mais refuse
+            sys.exit(f"Ollama a refusé la demande : {erreur.read().decode('utf-8')}")
+        except urllib.error.URLError:             # Ollama ne répond pas du tout
+            sys.exit("Ollama ne répond pas. Vérifie qu'il est lancé.")
+        messages.append({"role": "assistant", "content": reponse})
+        print("Bot :", reponse)
+
+        if tokens &gt; 0.9 * CONTEXTE:
+            print(f"(Attention : contexte presque plein, {tokens} tokens sur {CONTEXTE}.)")
+        # On garde le message système et les MEMOIRE derniers messages.
+        del messages[1:max(1, len(messages) - MEMOIRE)]
+
+    print("À bientôt.")
+
+
+if __name__ == "__main__":
+    main()</pre></div>
+<h3>Essayer</h3>
+<div class="code short"><button type="button">Copier</button><pre>python chatbot.py
+python chatbot.py club.txt</pre></div>
+<p>La première commande lance une discussion libre. La seconde charge le document. Pose alors trois sortes de questions et note ce qui se passe :</p>
+<table>
+  <thead><tr><th>Type de question</th><th>Exemple</th><th>Ce que tu dois obtenir</th></tr></thead>
+  <tbody>
+    <tr><td>La réponse est dans le document</td><td>Combien coûte la cotisation ?</td><td>25 euros par an</td></tr>
+    <tr><td>La réponse n'y est pas</td><td>Quel est le numéro de téléphone du club ?</td><td>« Ce n'est pas dans le document. »</td></tr>
+    <tr><td>La question s'appuie sur la précédente</td><td>Et pour les moins de 18 ans ?</td><td>Gratuite : il a compris que tu parles toujours de la cotisation</td></tr>
+  </tbody>
+</table>
+<p>Ces réponses sont celles que nous avons obtenues avec <code>llama3.2</code>. Un autre modèle peut formuler autrement, et un petit modèle répond parfois « Ce n'est pas dans le document. » à une question trop elliptique : reformule-la en entier.</p>
+<p>Teste toujours le deuxième cas. Un chatbot qui répond bien quand l'information existe, c'est facile. Celui qui sait dire « je ne l'ai pas » est celui auquel on peut se fier. Si le tien invente, relis le tableau de dépannage.</p>
+
+<h2 id="ia"><small>La méthode</small>Coder la suite avec l'IA</h2>
+<p>Tu as maintenant une base qui marche et que tu comprends. Pour l'étendre, travaille avec un assistant IA en suivant toujours les quatre mêmes temps : <strong>Décrire, Générer, Comprendre, Tester</strong>.</p>
+<ul>
+  <li><strong>Décrire.</strong> Dis exactement ce que tu as (ton fichier, ta version de Python, Ollama en local) et ce que tu veux. Donne tes contraintes : ici, bibliothèque standard uniquement.</li>
+  <li><strong>Générer.</strong> Demande une modification à la fois. Un petit changement se relit, un gros non.</li>
+  <li><strong>Comprendre.</strong> Fais expliquer chaque ligne ajoutée, puis redis-le avec tes mots. Si tu ne sais pas à quoi sert une ligne, ne la garde pas.</li>
+  <li><strong>Tester.</strong> Lance le programme, essaie le cas normal, puis les cas qui fâchent : fichier absent, question vide, Ollama éteint.</li>
+</ul>
+<div class="ask"><b>La demande</b>Voici mon chatbot en Python (je colle chatbot.py). Il parle à Ollama en local avec urllib, sans aucune bibliothèque externe, et je veux que ça reste ainsi. Ajoute une commande « /sauver » qui enregistre la conversation en cours dans un fichier texte daté, une ligne par message avec le rôle devant. Ne change rien d'autre. Montre-moi seulement les lignes ajoutées et explique chacune.</div>
+<div class="ask"><b>Pour comprendre, à demander ensuite</b>Explique-moi ce que fait la ligne « del messages[1:max(1, len(messages) - MEMOIRE)] » avec un exemple chiffré : une liste de 26 messages et MEMOIRE à 20. Puis pose-moi deux questions pour vérifier que j'ai compris.</div>
+<p>Vérifie toujours ce que l'IA affirme sur Ollama (noms d'options, format des réponses) dans la documentation officielle, sur ollama.com et dans le dépôt GitHub du projet. Un assistant peut citer une option qui n'existe pas avec beaucoup d'assurance.</p>
+
+<h2 id="pannes"><small>Dépannage</small>Quand ça ne marche pas</h2>
+<table>
+  <thead><tr><th>Ce que tu observes</th><th>La cause probable</th><th>Quoi faire</th></tr></thead>
+  <tbody>
+    <tr><td>« Ollama ne répond pas » ou une erreur <code>Connection refused</code></td><td>Ollama n'est pas lancé</td><td>Lance l'application Ollama, puis vérifie <code>http://localhost:11434</code> dans le navigateur</td></tr>
+    <tr><td>« Ollama a refusé la demande » avec <code>model ... not found</code></td><td>Le nom dans <code>MODELE</code> ne correspond à aucun modèle installé</td><td>Tape <code>ollama list</code> et recopie le nom exact de la colonne <code>NAME</code></td></tr>
+    <tr><td>La première réponse met très longtemps</td><td>Le modèle se charge en mémoire</td><td>Attends. Si c'est lent à chaque fois, prends un modèle plus petit</td></tr>
+    <tr><td><code>UnicodeDecodeError</code> au chargement du document</td><td>Le fichier n'est pas enregistré en UTF-8</td><td>Dans ton éditeur, « Enregistrer sous » et choisis l'encodage UTF-8</td></tr>
+    <tr><td>Il répond à côté du document ou invente</td><td>Modèle trop petit, ou consigne noyée dans un texte trop long</td><td>Essaie un document plus court, répète la consigne à la fin du message système, ou change de modèle</td></tr>
+    <tr><td>Il oublie le début de la conversation</td><td>Historique limité à 20 messages, ou contexte plein</td><td>Augmente <code>MEMOIRE</code> ou <code>CONTEXTE</code>, en surveillant la mémoire de ta machine</td></tr>
+    <tr><td><code>python</code> n'est pas reconnu</td><td>La commande porte un autre nom sur ton système</td><td>Essaie <code>python3</code>, ou <code>py</code> sous Windows</td></tr>
+    <tr><td>Il ne respecte pas son rôle</td><td>Message système trop long ou trop vague</td><td>Raccourcis-le : une phrase par règle, les plus importantes en premier</td></tr>
+  </tbody>
+</table>
+
+<h2 id="suite"><small>Et après</small>Ce que tu peux construire ensuite</h2>
+<ul>
+  <li><strong>Afficher la réponse au fil de l'eau.</strong> Avec <code>"stream": true</code>, Ollama envoie la réponse morceau par morceau, une ligne JSON à la fois. Le texte apparaît pendant qu'il s'écrit, comme dans les assistants que tu connais.</li>
+  <li><strong>Charger plusieurs documents.</strong> Un dossier de fiches plutôt qu'un seul fichier, avec le nom de chaque fichier indiqué au modèle pour qu'il cite sa source.</li>
+  <li><strong>Passer de la parole aux actes.</strong> Un chatbot répond, un agent agit. C'est le tutoriel « Automatiser une corvée avec un agent » (réservé aux <a href="../index.html#adherer">adhérents</a>), qui repart de la fonction <code>demander</code> que tu viens d'écrire.</li>
+</ul>
+
+<div class="box help"><strong>Bloqué, ou envie de montrer ce que tu as fait ?</strong> Écris-nous, on répond à tout le monde. <a class="btn k sm" href="../index.html#contact">Nous écrire <span class="ar">&rarr;</span></a></div>
+<p class="end">Fiche rédigée par l'association Axone, publiée sous licence CC BY-SA 4.0 : tu peux la partager et l'adapter en citant la source et en conservant la même licence. Contact : contact@axone-asso.fr</p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>Axone, association loi 1901 à but non lucratif. Contenus sous licence CC BY-SA 4.0.</span>
+      <span><a href="../index.html#tutos">Tutoriels</a><a href="../index.html#adherer">Adhérer</a><a href="../index.html#contact">Contact</a></span>
+    </div>
+    <div class="mark" aria-hidden="true">Axone</div>
+  </div>
+</footer>
+
+<script>
+{
+document.querySelectorAll('.code button').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copié'; }
+  catch { b.textContent = 'Sélectionne le code'; }
+  setTimeout(() => b.textContent = 'Copier', 1800);
+});
+}
+</script>
+</body>
+</html>

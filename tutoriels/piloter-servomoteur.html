@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piloter un servomoteur | Axone</title>
+<meta name="description" content="Tutoriel débutant : comprendre le signal d'un servomoteur SG90, le faire balayer de 0 à 180° avec Arduino, le commander au potentiomètre et l'alimenter correctement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tuto.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../index.html" aria-label="Axone, accueil">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="7" y1="19" x2="19" y2="7" stroke="#fff" stroke-width="2"/><circle cx="7" cy="19" r="4.5" fill="#ff4f00"/><circle cx="19" cy="7" r="3.5" fill="#0e0e10" stroke="#fff" stroke-width="2"/></svg>
+    Axone
+  </a>
+  <nav><a href="../index.html#tutos">Tous les tutoriels</a><a href="../index.html#contact">Contact</a></nav>
+  <a class="btn a sm" href="../fiches/piloter-servomoteur.pdf" download>Fiche PDF &darr;</a>
+</header>
+
+<section class="top dark">
+  <div class="wrap">
+    <div class="brand print-only">Axone <span>Fiche tutoriel · Électronique</span></div>
+    <span class="eye">Électronique · Débutant</span>
+    <h1>Piloter un <i>servomoteur</i></h1>
+    <p class="lead">Comprendre le signal qui commande un servo, le faire balayer, le diriger à la main avec un potentiomètre, et savoir quand l'Arduino ne suffit plus à l'alimenter.</p>
+    <ul class="meta">
+      <li>Durée<b>1 h 30 environ</b></li>
+      <li>Budget matériel<b>5 € environ, en plus du tutoriel LED</b></li>
+      <li>Prérequis<b>Le tutoriel « Ta première LED avec Arduino »</b></li>
+    </ul>
+    <div class="cta">
+      <a class="btn a dl" href="../fiches/piloter-servomoteur.pdf" download>Télécharger la fiche PDF <span class="ar">&darr;</span></a>
+      <a class="btn o" href="../index.html#tutos">Retour au catalogue</a>
+    </div>
+  </div>
+</section>
+
+<div class="toc"><div class="wrap">
+  <a href="#materiel">Matériel</a><a href="#e1">1. Le signal</a><a href="#e2">2. Balayer</a><a href="#e3">3. Potentiomètre</a><a href="#e4">4. Alimentation</a><a href="#ia">Méthode</a><a href="#pannes">Dépannage</a><a href="#suite">Et après</a>
+</div></div>
+
+<article>
+<p class="intro">Un moteur ordinaire tourne tant qu'on l'alimente. Un servomoteur, lui, va à l'angle qu'on lui demande et y reste. C'est ce qui en fait la brique de base des robots : chaque articulation d'un bras, c'est un servo.</p>
+<p>À la fin de ce tutoriel, tu tournes un bouton et le servo suit ta main. Tu sais aussi pourquoi un servo tremble ou fait redémarrer la carte, et comment l'éviter. C'est la préparation directe du tutoriel <a href="bras-robotique.html">Monter et piloter un bras robotique 4 axes</a>.</p>
+
+<div class="box"><strong>Ce qu'il y a dans un servo.</strong> Un petit moteur, des engrenages qui réduisent sa vitesse et augmentent sa force, un capteur qui mesure l'angle de l'axe de sortie, et un circuit qui compare cet angle à celui demandé. Tant que les deux diffèrent, le circuit fait tourner le moteur dans le bon sens. Le SG90 de ce tutoriel couvre environ 180°.</div>
+
+<h2 id="materiel"><small>Avant de commencer</small>Le matériel à acheter</h2>
+<p>L'association ne fournit pas de matériel : voici la liste exacte. Tu réutilises la carte, la breadboard et les fils du tutoriel <a href="premiere-led-arduino.html">Ta première LED avec Arduino</a>. Les prix sont des ordres de grandeur pour du matériel neuf, hors frais de port.</p>
+<table>
+  <thead><tr><th>Pièce</th><th>À quoi ça sert</th><th class="num">Prix</th></tr></thead>
+  <tbody>
+    <tr><td>Servomoteur SG90 avec ses palonniers</td><td>Le moteur. Les palonniers sont les petites pièces en plastique qui s'emboîtent sur l'axe.</td><td class="num">4 €</td></tr>
+    <tr><td>Potentiomètre linéaire 10 kilo-ohms, à planter sur breadboard</td><td>Le bouton rotatif qui donnera la consigne d'angle. Souvent marqué B10K.</td><td class="num">1 €</td></tr>
+    <tr><td>Arduino Uno compatible et câble USB</td><td>La carte qui produit le signal de commande.</td><td class="num">déjà acheté</td></tr>
+    <tr><td>Breadboard et fils de câblage mâle-mâle</td><td>Pour relier le tout. Le connecteur du servo est femelle : tu y plantes trois fils mâle-mâle.</td><td class="num">déjà acheté</td></tr>
+  </tbody>
+  <tfoot><tr><td colspan="2">Total à ajouter</td><td class="num">5 €</td></tr></tfoot>
+</table>
+<p>Les SG90 se vendent souvent par lots de quatre ou cinq, pour un prix à l'unité plus bas. Si tu comptes enchaîner avec le bras robotique, regarde d'abord sa liste de matériel : le kit du bras contient déjà quatre servos.</p>
+
+<h2 id="e1"><small>Étape 1 · 15 minutes</small>Comprendre le signal de commande</h2>
+<p>Un servo a trois fils. Deux l'alimentent, le troisième lui dit où aller.</p>
+<table>
+  <thead><tr><th>Fil du SG90</th><th>Rôle</th><th>Où il va dans ce tutoriel</th></tr></thead>
+  <tbody>
+    <tr><td>Marron</td><td>Masse</td><td><code>GND</code></td></tr>
+    <tr><td>Rouge</td><td>Alimentation +5 V</td><td><code>5V</code></td></tr>
+    <tr><td>Orange</td><td>Signal de commande</td><td>Broche <code>9</code></td></tr>
+  </tbody>
+</table>
+<p>Le fil de signal ne transporte pas un nombre, ni une tension proportionnelle à l'angle. Il transporte des <strong>impulsions</strong> : la carte met le fil à 5 V pendant un instant très court, puis le remet à 0 V, et recommence environ <strong>toutes les 20 millisecondes</strong>, soit 50 fois par seconde.</p>
+<p>L'information, c'est la <strong>durée</strong> de chaque impulsion :</p>
+
+<figure>
+<svg viewBox="0 0 720 215" font-family="Geist, sans-serif" font-size="13" role="img" aria-label="Trois signaux de commande : impulsion de 1 milliseconde, 1,5 milliseconde et 2 millisecondes, répétée toutes les 20 millisecondes">
+  <g fill="none" stroke-width="2" stroke="#ff4f00">
+    <path d="M160 60H180V30H202V60H620V30H642V60H690"/>
+    <path d="M160 115H180V85H213V115H620V85H653V115H690"/>
+    <path d="M160 170H180V140H224V170H620V140H664V170H690"/>
+  </g>
+  <g fill="none" stroke-width="1.5" stroke="#0b0b0c">
+    <path d="M180 195H620M180 189V201M620 189V201"/>
+  </g>
+  <g fill="#0b0b0c">
+    <text x="20" y="42" font-weight="600">1 ms</text><text x="20" y="97" font-weight="600">1,5 ms</text><text x="20" y="152" font-weight="600">2 ms</text>
+  </g>
+  <g fill="#6c6c72" font-family="Geist Mono, monospace" font-size="11.5">
+    <text x="20" y="60">vers 0°</text><text x="20" y="115">vers 90°</text><text x="20" y="170">vers 180°</text>
+    <text x="400" y="211" text-anchor="middle">20 ms entre deux débuts d'impulsion</text>
+    <text x="240" y="48">impulsion</text><text x="672" y="22" text-anchor="middle">la suivante</text>
+  </g>
+</svg>
+<figcaption>Plus l'impulsion est longue, plus l'angle demandé est grand. L'intervalle de 20 ms ne change pas. Les durées sont dessinées à l'échelle : l'impulsion est courte par rapport au silence qui la suit.</figcaption>
+</figure>
+
+<ul>
+  <li>Une impulsion d'environ <strong>1 ms</strong> envoie le servo vers un bout de sa course.</li>
+  <li>Environ <strong>1,5 ms</strong> : le milieu.</li>
+  <li>Environ <strong>2 ms</strong> : l'autre bout.</li>
+</ul>
+<p>Le servo mesure cette durée à chaque impulsion et corrige sa position. Tant que les impulsions arrivent, il tient son angle et résiste si tu essaies de le tourner. Si elles s'arrêtent, il se relâche.</p>
+<p>Ces valeurs sont des repères, pas des constantes exactes. Chaque modèle de servo a ses propres limites, et beaucoup de SG90 ont besoin d'impulsions un peu plus courtes que 1 ms et un peu plus longues que 2 ms pour couvrir leurs 180° complets. C'est pourquoi la bibliothèque Arduino qu'on va utiliser envoie par défaut des impulsions de 544 à 2400 microsecondes pour les angles 0 à 180.</p>
+<div class="box"><strong>Tu n'auras pas à fabriquer ces impulsions.</strong> La bibliothèque <code>Servo</code> s'en charge : tu écris <code>servo.write(90)</code>, elle produit l'impulsion de la bonne durée, toutes les 20 ms, en tâche de fond. Mais savoir ce qui circule dans le fil orange t'aidera à comprendre toutes les pannes.</div>
+
+<h2 id="e2"><small>Étape 2 · 20 minutes</small>Balayer de 0 à 180°</h2>
+<h3>Brancher le servo seul</h3>
+<ol>
+  <li><strong>Débranche le câble USB.</strong></li>
+  <li>Emboîte un palonnier sur l'axe du servo, sans le visser. Il te servira à voir l'angle.</li>
+  <li>Plante trois fils mâle-mâle dans le connecteur du servo.</li>
+  <li>Fil <strong>marron</strong> vers une broche <code>GND</code> de l'Arduino.</li>
+  <li>Fil <strong>rouge</strong> vers la broche <code>5V</code>.</li>
+  <li>Fil <strong>orange</strong> vers la broche <code>9</code>.</li>
+  <li>Relis les trois couleurs, puis rebranche l'USB.</li>
+</ol>
+<p>Pose le servo à plat et tiens-le, ou fixe-le avec un bout de ruban adhésif : il sursaute au démarrage. Ne tourne jamais l'axe à la main en forçant, les engrenages en plastique n'aiment pas ça.</p>
+<h3>Le programme</h3>
+<div class="code short"><button type="button">Copier</button><pre>#include &lt;Servo.h&gt;
+
+const byte BROCHE_SERVO = 9;
+
+Servo servo;
+
+void setup() {
+  servo.attach(BROCHE_SERVO);   // à partir d'ici, la carte envoie les impulsions
+}
+
+void loop() {
+  for (int angle = 0; angle &lt;= 180; angle++) {   // aller
+    servo.write(angle);
+    delay(15);
+  }
+  for (int angle = 180; angle &gt;= 0; angle--) {   // retour
+    servo.write(angle);
+    delay(15);
+  }
+}</pre></div>
+<p>Téléverse. Le palonnier balaie un demi-tour dans un sens, puis dans l'autre, en un peu moins de trois secondes par trajet.</p>
+<h3>Ce qu'il faut comprendre</h3>
+<ul>
+  <li><strong><code>#include &lt;Servo.h&gt;</code></strong> charge la bibliothèque Servo. Elle est normalement installée avec l'IDE. Si la compilation dit qu'elle est introuvable, ouvre <code>Outils</code>, <code>Gérer les bibliothèques</code>, cherche « Servo » et installe celle publiée par Arduino.</li>
+  <li><strong><code>Servo servo;</code></strong> crée un objet qui représente ton moteur. Un objet par servo.</li>
+  <li><strong><code>servo.attach(9)</code></strong> associe cet objet à la broche 9 et démarre l'envoi des impulsions.</li>
+  <li><strong><code>servo.write(angle)</code></strong> change la consigne, de 0 à 180. La fonction rend la main tout de suite : elle n'attend pas que le moteur soit arrivé.</li>
+  <li><strong><code>delay(15)</code></strong> laisse au moteur le temps d'avancer d'un degré. Sans lui, la boucle demanderait 180° d'un coup et le servo partirait à pleine vitesse.</li>
+</ul>
+<h3>À essayer</h3>
+<ul>
+  <li>Passe les deux <code>delay(15)</code> à 40 : le mouvement ralentit. À 5, il accélère. En dessous de quelques millisecondes, le servo atteint sa vitesse maximale : baisser encore le délai ne change plus rien.</li>
+  <li>Écoute le servo aux deux bouts de la course. S'il grogne à 0° ou à 180°, il pousse contre sa butée interne. Remplace alors 0 par 10 et 180 par 170 dans les deux boucles. Un servo qui force en butée chauffe et consomme beaucoup.</li>
+</ul>
+<div class="box"><strong>Un détail qui piège.</strong> Sur une Uno, dès qu'un servo est attaché, la bibliothèque Servo utilise un circuit interne de la carte dont dépend aussi <code>analogWrite</code> sur les broches 9 et 10. Tant que tu utilises Servo, ne compte pas sur <code>analogWrite</code> pour ces deux broches.</div>
+
+<h2 id="e3"><small>Étape 3 · 30 minutes</small>Commander l'angle au potentiomètre</h2>
+<p>Un potentiomètre est une résistance réglable à trois pattes. Tu relies une patte extérieure à 5 V, l'autre à la masse. La patte du milieu sort alors une tension comprise entre 0 et 5 V, selon la position du bouton. L'Arduino sait mesurer cette tension sur ses broches <strong>analogiques</strong>, notées <code>A0</code> à <code>A5</code>.</p>
+
+<figure>
+<svg viewBox="0 0 720 290" font-family="Geist, sans-serif" font-size="13" role="img" aria-label="Schéma de câblage : 5 V et masse de l'Arduino vers le servo et le potentiomètre, broche 9 vers le signal du servo, patte centrale du potentiomètre vers A0">
+  <g fill="none" stroke-width="2">
+    <path d="M170 60H560V130M330 60V130" stroke="#ff4f00"/>
+    <path d="M170 95H600V130M390 95V130" stroke="#0b0b0c"/>
+    <path d="M170 215H585V190M170 250H360V190" stroke="#8b8b90" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="#ff4f00"><circle cx="330" cy="60" r="4"/></g>
+  <g fill="#0b0b0c"><circle cx="390" cy="95" r="4"/></g>
+  <g fill="#fff" stroke="#0b0b0c" stroke-width="1.5">
+    <rect x="20" y="30" width="150" height="240" rx="10"/>
+    <rect x="300" y="130" width="120" height="60" rx="10"/>
+    <rect x="530" y="130" width="110" height="60" rx="10"/>
+  </g>
+  <g fill="#0b0b0c">
+    <text x="72" y="148" text-anchor="middle" font-weight="600">Arduino</text><text x="72" y="168" text-anchor="middle">Uno</text>
+    <text x="360" y="158" text-anchor="middle" font-weight="600">Potentiomètre</text>
+    <text x="585" y="158" text-anchor="middle" font-weight="600">Servo SG90</text>
+  </g>
+  <g fill="#6c6c72" font-family="Geist Mono, monospace" font-size="11.5">
+    <text x="162" y="64" text-anchor="end">5V</text><text x="162" y="99" text-anchor="end">GND</text><text x="162" y="219" text-anchor="end">9</text><text x="162" y="254" text-anchor="end">A0</text>
+    <text x="360" y="177" text-anchor="middle">10 kilo-ohms</text>
+    <text x="324" y="122" text-anchor="end">côté</text><text x="396" y="122">côté</text><text x="366" y="206">milieu</text>
+    <text x="554" y="122" text-anchor="end">rouge</text><text x="606" y="122">marron</text><text x="591" y="206">orange</text>
+    <text x="700" y="64" text-anchor="end" fill="#ff4f00">+5 V</text><text x="700" y="99" text-anchor="end" fill="#0b0b0c">GND</text><text x="700" y="219" text-anchor="end">signal</text>
+  </g>
+</svg>
+<figcaption>En orange le +5 V, en noir la masse, en pointillés les signaux : la consigne du potentiomètre vers A0 et la commande de la broche 9 vers le servo. Les points marquent les connexions : deux fils qui se croisent sans point ne se touchent pas.</figcaption>
+</figure>
+
+<h3>Dans l'ordre</h3>
+<ol>
+  <li><strong>Débranche le câble USB.</strong></li>
+  <li>Déplace les fils d'alimentation : la broche <code>5V</code> de l'Arduino va maintenant au <strong>rail rouge (+)</strong> de la breadboard, une broche <code>GND</code> au <strong>rail bleu (-)</strong>.</li>
+  <li>Servo : fil <strong>rouge</strong> vers le rail rouge, fil <strong>marron</strong> vers le rail bleu. Le fil <strong>orange</strong> reste sur la broche <code>9</code>.</li>
+  <li>Plante le <strong>potentiomètre</strong> sur la breadboard, ses trois pattes dans trois rangées différentes.</li>
+  <li>Une patte extérieure vers le rail rouge, l'autre patte extérieure vers le rail bleu.</li>
+  <li>La patte du <strong>milieu</strong> vers la broche <code>A0</code>.</li>
+  <li>Relis tout, puis rebranche l'USB.</li>
+</ol>
+<h3>La demande à l'IA</h3>
+<p>On décrit le montage exact et on impose deux limites d'angle réglables, pour ne jamais envoyer le servo en butée.</p>
+<div class="ask"><b>La demande</b>J'ai un Arduino Uno, un servo SG90 dont le signal est sur la broche 9, et un potentiomètre de 10 kilo-ohms dont la patte centrale est sur A0, les deux autres sur 5 V et GND. Écris un programme où le servo suit la position du potentiomètre. L'angle doit rester entre un minimum et un maximum que je règle dans des constantes en haut du fichier. Affiche la valeur lue et l'angle dans le moniteur série. Seulement la bibliothèque Servo. Explique-moi ensuite chaque bloc.</div>
+<p>Voici le programme obtenu, relu et corrigé :</p>
+<div class="code short"><button type="button">Copier</button><pre>#include &lt;Servo.h&gt;
+
+const byte BROCHE_SERVO = 9;
+const byte BROCHE_POT = A0;
+const byte ANGLE_MIN = 10;     // à régler : ton servo ne doit pas forcer
+const byte ANGLE_MAX = 170;
+
+Servo servo;
+
+void setup() {
+  Serial.begin(9600);
+  servo.attach(BROCHE_SERVO);
+}
+
+void loop() {
+  int lecture = analogRead(BROCHE_POT);                      // de 0 à 1023
+  int angle = map(lecture, 0, 1023, ANGLE_MIN, ANGLE_MAX);   // converti en degrés
+  servo.write(angle);
+
+  Serial.print(lecture);
+  Serial.print(" -&gt; ");
+  Serial.println(angle);
+  delay(20);
+}</pre></div>
+<h3>Ce qu'il faut comprendre avant de téléverser</h3>
+<ul>
+  <li><strong><code>analogRead(A0)</code></strong> mesure la tension sur la broche et renvoie un entier de <strong>0 à 1023</strong> : 0 pour 0 V, 1023 pour 5 V. La carte découpe la plage en 1024 niveaux.</li>
+  <li><strong><code>map(lecture, 0, 1023, ANGLE_MIN, ANGLE_MAX)</code></strong> fait une règle de trois : une valeur située entre 0 et 1023 est ramenée, à la même proportion, entre <code>ANGLE_MIN</code> et <code>ANGLE_MAX</code>. Le calcul se fait en nombres entiers.</li>
+  <li><strong><code>map</code> ne borne pas le résultat.</strong> Ici la lecture ne sort jamais de 0 à 1023, donc l'angle ne sort jamais de tes limites. Si un jour la valeur d'entrée peut déborder, ajoute <code>constrain(angle, ANGLE_MIN, ANGLE_MAX)</code>.</li>
+  <li><strong><code>delay(20)</code></strong> : inutile d'aller plus vite, le servo ne reçoit une impulsion que toutes les 20 ms.</li>
+</ul>
+<h3>Essayer</h3>
+<p>Téléverse, ouvre le moniteur série (menu <code>Outils</code>, <code>Moniteur série</code>) et règle-le sur <strong>9600 bauds</strong>. Tourne le potentiomètre : les nombres défilent et le servo suit ta main. Va d'un bout à l'autre et vérifie que la lecture passe bien de 0 à 1023, ou tout près.</p>
+<p>Règle ensuite <code>ANGLE_MIN</code> et <code>ANGLE_MAX</code> pour ton servo : élargis de 5 en 5 jusqu'à entendre le moteur forcer en bout de course, puis reviens d'un cran en arrière.</p>
+<div class="box"><strong>Le servo tourne à l'envers de ta main ?</strong> Échange les deux fils extérieurs du potentiomètre, carte débranchée. Ou, sans toucher au câblage, inverse les deux dernières valeurs : <code>map(lecture, 0, 1023, ANGLE_MAX, ANGLE_MIN)</code>.</div>
+<h3>Calmer les tremblements</h3>
+<p>Potentiomètre immobile, la lecture oscille souvent d'une ou deux unités : c'est du bruit de mesure, normal. Mais le servo, lui, peut frémir en permanence. On demande un lissage :</p>
+<div class="ask"><b>La demande suivante</b>Dans ce programme, le servo frémit quand le potentiomètre ne bouge pas, parce que analogRead varie d'une ou deux unités. Ajoute un lissage simple de la lecture, avec un coefficient réglable en haut du fichier, sans bibliothèque et sans tableau. Explique-moi le compromis entre lissage et réactivité.</div>
+<p>Le résultat tient en deux modifications. Deux lignes de plus, en haut du fichier :</p>
+<div class="code short"><button type="button">Copier</button><pre>const float LISSAGE = 0.15;   // entre 0 et 1 : plus petit, plus lisse mais plus lent
+float lisse = 0;              // lecture lissée</pre></div>
+<p>Puis, dans <code>loop()</code>, les deux premières lignes sont remplacées par ces trois-là :</p>
+<div class="code short"><button type="button">Copier</button><pre>  int lecture = analogRead(BROCHE_POT);
+  lisse += LISSAGE * (lecture - lisse);   // on ne fait qu'une partie du chemin vers la nouvelle lecture
+  int angle = map(round(lisse), 0, 1023, ANGLE_MIN, ANGLE_MAX);</pre></div>
+<p>À chaque tour, la valeur lissée ne parcourt que 15 % de l'écart qui la sépare de la nouvelle lecture. Les petites variations rapides sont gommées, les vrais mouvements passent avec un léger retard. Essaie 0,05 et 0,5 pour sentir la différence.</p>
+
+<h2 id="e4"><small>Étape 4 · 15 minutes</small>Pourquoi une alimentation à part</h2>
+<p>Jusqu'ici, le servo est alimenté par la broche <code>5V</code> de l'Arduino, elle-même alimentée par le port USB de ton ordinateur. Ça marche, mais c'est une exception, et il faut savoir pourquoi.</p>
+<ul>
+  <li><strong>Un servo consomme par à-coups.</strong> Immobile et sans effort, un SG90 consomme très peu. Au démarrage d'un mouvement, il demande d'un coup quelques centaines de milliampères. S'il force contre une charge ou une butée, il peut dépasser 600 mA.</li>
+  <li><strong>Un port USB est limité.</strong> Il fournit de l'ordre de 500 mA, pour la carte et tout ce qui est branché dessus.</li>
+  <li><strong>Quand le courant manque, la tension chute.</strong> Le microcontrôleur, alimenté par le même 5 V, redémarre. Le servo perd son signal, sursaute, la carte redémarre de nouveau. C'est le tremblement typique d'un montage sous-alimenté.</li>
+</ul>
+<div class="box hot"><strong>La règle.</strong> Un seul SG90, à vide, sur le 5 V de l'Arduino : toléré. Dès qu'il y a <strong>plusieurs servos</strong>, ou <strong>un servo qui porte ou pousse quelque chose</strong>, les fils rouges vont sur une alimentation 5 V externe, jamais sur l'Arduino. L'Arduino n'envoie plus que les signaux. Et la masse de l'alimentation est reliée à un <code>GND</code> de l'Arduino, sinon le signal n'a pas de référence et rien ne marche.</div>
+<table>
+  <thead><tr><th>Ton montage</th><th>Alimentation des servos</th></tr></thead>
+  <tbody>
+    <tr><td>1 SG90, palonnier nu, pour apprendre</td><td>Broche <code>5V</code> de l'Arduino : toléré</td></tr>
+    <tr><td>1 SG90 qui soulève, pousse ou serre quelque chose</td><td>Alimentation 5 V externe, masses reliées</td></tr>
+    <tr><td>2 servos ou plus</td><td>Alimentation 5 V externe, masses reliées</td></tr>
+    <tr><td>4 SG90 (le bras robotique)</td><td>Alimentation 5 V 3 A externe et condensateur, masses reliées</td></tr>
+  </tbody>
+</table>
+<p>Tu n'as rien à acheter pour ce tutoriel : ton montage est dans la première ligne. Le câblage complet avec alimentation externe, son schéma et la liste du matériel sont à l'étape 3 du tutoriel <a href="bras-robotique.html">Monter et piloter un bras robotique 4 axes</a>. Tu y retrouveras exactement ce que tu viens d'apprendre, quatre fois : quatre objets <code>Servo</code>, quatre broches, quatre fils orange.</p>
+<div class="box"><strong>Le signe à reconnaître.</strong> Si l'ordinateur émet le son de déconnexion USB, si le port disparaît de l'IDE ou si la carte redémarre quand le servo bouge, n'insiste pas : le montage demande plus de courant que l'USB ne peut en donner. Débranche et passe à l'alimentation externe.</div>
+
+<h2 id="ia"><small>La méthode</small>Décrire, Générer, Comprendre, Tester</h2>
+<p>Les deux demandes de ce tutoriel suivent la même méthode que dans le tutoriel LED.</p>
+<ul>
+  <li><strong>Décrire.</strong> Le modèle de servo, la broche du signal, la valeur du potentiomètre et la broche de sa patte centrale. Regarde la première demande : tout le câblage y est.</li>
+  <li><strong>Générer.</strong> Avec tes contraintes : limites d'angle réglables, une seule bibliothèque, explications demandées.</li>
+  <li><strong>Comprendre.</strong> Tu dois pouvoir dire à quoi servent <code>attach</code>, <code>write</code>, <code>analogRead</code> et <code>map</code> avant de téléverser.</li>
+  <li><strong>Tester.</strong> D'abord le servo seul (étape 2), puis avec le potentiomètre (étape 3), puis le lissage. Un ajout à la fois, la main près du câble USB.</li>
+</ul>
+<div class="box"><strong>Ce que l'IA ne vérifiera pas.</strong> Elle ne voit pas ton montage. Elle ne sait pas si le fil orange est bien sur la broche écrite dans le code, si le rouge et le marron sont inversés, à quel angle ton servo commence à forcer, ni si ton alimentation fournit assez de courant. Une IA écrit volontiers un programme pour six servos sans jamais dire que l'Arduino ne peut pas les alimenter. Le câblage réel, les broches et le courant, c'est toi qui les contrôles.</div>
+<div class="ask"><b>Pour aller plus loin, à demander ensuite</b>Même montage, et j'ajoute un bouton poussoir entre la broche 2 et GND, en INPUT_PULLUP. Quand j'appuie, le servo doit mémoriser l'angle actuel. Un deuxième appui le fait revenir en douceur à cet angle, d'un degré toutes les 15 ms, quelle que soit la position du potentiomètre. Un troisième appui rend la main au potentiomètre. Explique-moi comment tu gères les trois états.</div>
+
+<h2 id="pannes"><small>Dépannage</small>Quand ça ne marche pas</h2>
+<table>
+  <thead><tr><th>Ce que tu observes</th><th>La cause probable</th><th>Quoi faire</th></tr></thead>
+  <tbody>
+    <tr><td>Le servo ne bouge pas du tout</td><td>Fil mal branché, ou signal sur la mauvaise broche</td><td>Vérifie marron sur GND, rouge sur 5 V, orange sur la broche 9, et que le code dit bien 9</td></tr>
+    <tr><td>La compilation ne trouve pas <code>Servo.h</code></td><td>Bibliothèque absente</td><td><code>Outils</code>, <code>Gérer les bibliothèques</code>, cherche « Servo », installe celle d'Arduino</td></tr>
+    <tr><td>Le servo grogne en bout de course</td><td>Il pousse contre sa butée interne</td><td>Resserre <code>ANGLE_MIN</code> et <code>ANGLE_MAX</code></td></tr>
+    <tr><td>Le servo frémit, potentiomètre immobile</td><td>Bruit de mesure sur <code>analogRead</code></td><td>Ajoute le lissage de l'étape 3</td></tr>
+    <tr><td>Le servo bouge tout seul, sans logique</td><td>Patte centrale du potentiomètre non reliée à A0 : l'entrée flotte</td><td>Vérifie les trois fils du potentiomètre. La lecture doit aller de 0 à 1023 dans le moniteur série</td></tr>
+    <tr><td>La carte redémarre ou le port USB disparaît quand le servo bouge</td><td>Courant insuffisant</td><td>Retire toute charge du palonnier, essaie un autre port USB. Si ça continue : alimentation externe, voir l'étape 4</td></tr>
+    <tr><td>Le servo tourne à l'envers du potentiomètre</td><td>Sens de câblage du potentiomètre</td><td>Échange ses deux fils extérieurs, ou inverse <code>ANGLE_MIN</code> et <code>ANGLE_MAX</code> dans <code>map</code></td></tr>
+    <tr><td>Le servo ne fait pas un demi-tour complet</td><td>Limites trop serrées, ou tolérance de ton modèle</td><td>Élargis les limites par pas de 5°. Tous les SG90 ne font pas exactement 180°</td></tr>
+    <tr><td>Des caractères bizarres dans le moniteur série</td><td>Mauvaise vitesse du port série</td><td>Sélectionne 9600 bauds</td></tr>
+    <tr><td>Le servo chauffe à l'arrêt</td><td>Il force en continu contre quelque chose</td><td>Débranche. Cherche ce qui bloque l'axe, resserre les limites</td></tr>
+  </tbody>
+</table>
+
+<h2 id="suite"><small>Et après</small>Ce que tu peux construire ensuite</h2>
+<ul>
+  <li><strong>Le bras robotique 4 axes.</strong> C'est la suite directe : quatre servos, une alimentation externe, des butées réglables et une séquence rejouée toute seule. Tu connais déjà <code>attach</code>, <code>write</code> et la règle d'alimentation. Le tutoriel est ici : <a href="bras-robotique.html">Monter et piloter un bras robotique 4 axes</a>.</li>
+  <li><strong>Une tourelle à deux axes.</strong> Deux servos, deux potentiomètres, un pour tourner et un pour incliner. Deux servos : alimentation externe.</li>
+  <li><strong>Un indicateur à aiguille.</strong> Colle une aiguille en carton sur le palonnier et fais afficher au servo une mesure, par exemple la lumière captée par une photorésistance.</li>
+</ul>
+
+<div class="box help"><strong>Bloqué, ou envie de montrer ce que tu as fait ?</strong> Écris-nous, on répond à tout le monde. <a class="btn k sm" href="../index.html#contact">Nous écrire <span class="ar">&rarr;</span></a></div>
+<p class="end">Fiche rédigée par l'association Axone, publiée sous licence CC BY-SA 4.0 : tu peux la partager et l'adapter en citant la source et en conservant la même licence. Contact : contact@axone-asso.fr</p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>Axone, association loi 1901 à but non lucratif. Contenus sous licence CC BY-SA 4.0.</span>
+      <span><a href="../index.html#tutos">Tutoriels</a><a href="../index.html#adherer">Adhérer</a><a href="../index.html#contact">Contact</a></span>
+    </div>
+    <div class="mark" aria-hidden="true">Axone</div>
+  </div>
+</footer>
+
+<script>
+{
+document.querySelectorAll('.code button').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copié'; }
+  catch { b.textContent = 'Sélectionne le code'; }
+  setTimeout(() => b.textContent = 'Copier', 1800);
+});
+}
+</script>
+</body>
+</html>

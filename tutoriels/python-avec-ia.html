@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python en duo avec l'IA | Axone</title>
+<meta name="description" content="Tutoriel complet : installer Python, apprendre variables, conditions et boucles, demander du code à une IA, trouver ses bugs en testant, et construire un convertisseur d'unités en ligne de commande.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tuto.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../index.html" aria-label="Axone, accueil">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="7" y1="19" x2="19" y2="7" stroke="#fff" stroke-width="2"/><circle cx="7" cy="19" r="4.5" fill="#ff4f00"/><circle cx="19" cy="7" r="3.5" fill="#0e0e10" stroke="#fff" stroke-width="2"/></svg>
+    Axone
+  </a>
+  <nav><a href="../index.html#tutos">Tous les tutoriels</a><a href="../index.html#contact">Contact</a></nav>
+  <a class="btn a sm" href="../fiches/python-avec-ia.pdf" download>Fiche PDF &darr;</a>
+</header>
+
+<section class="top dark">
+  <div class="wrap">
+    <div class="brand print-only">Axone <span>Fiche tutoriel · Code</span></div>
+    <span class="eye">Code · Débutant</span>
+    <h1>Python en <i>duo</i> avec l'IA</h1>
+    <p class="lead">Apprendre les bases de Python, demander du code à une IA, le comprendre, trouver ses bugs en testant, et finir avec un vrai petit programme.</p>
+    <ul class="meta">
+      <li>Durée<b>2 heures</b></li>
+      <li>Matériel<b>Un ordinateur avec Python 3</b></li>
+      <li>Prérequis<b>Aucun</b></li>
+    </ul>
+    <div class="cta">
+      <a class="btn a dl" href="../fiches/python-avec-ia.pdf" download>Télécharger la fiche PDF <span class="ar">&darr;</span></a>
+      <a class="btn o" href="../index.html#tutos">Retour au catalogue</a>
+    </div>
+  </div>
+</section>
+
+<div class="toc"><div class="wrap">
+  <a href="#methode">La méthode</a><a href="#e1">1. Installer</a><a href="#e2">2. Les bases</a><a href="#e3">3. Demander du code</a><a href="#e4">4. Lire et corriger</a><a href="#e5">5. Mini projet</a><a href="#pannes">Dépannage</a>
+</div></div>
+
+<article>
+<p class="intro">Une IA écrit un programme Python en dix secondes. La vraie question est ce qui se passe ensuite : est-ce que tu sais dire ce que fait ce programme, et est-ce que tu sais prouver qu'il fait ce que tu voulais ?</p>
+<p>Ce tutoriel t'apprend les deux en même temps. Tu écris d'abord quelques programmes toi-même, pour savoir lire du Python. Puis tu fais travailler une IA, et tu apprends à attraper ses erreurs. À la fin, tu as un convertisseur d'unités qui marche dans le terminal, et surtout une méthode qui sert pour tous tes projets suivants.</p>
+
+<h2 id="methode"><small>Avant de commencer</small>La méthode en quatre temps</h2>
+<div class="box"><strong>Décrire, Générer, Comprendre, Tester.</strong>
+<ul>
+  <li><strong>Décrire</strong> : tu écris précisément ce que le programme doit faire, avec les cas particuliers.</li>
+  <li><strong>Générer</strong> : l'IA écrit le code.</li>
+  <li><strong>Comprendre</strong> : tu lis chaque ligne jusqu'à pouvoir l'expliquer avec tes mots.</li>
+  <li><strong>Tester</strong> : tu lances le code avec des valeurs dont tu connais déjà le résultat.</li>
+</ul></div>
+<p>L'IA ne fait qu'un temps sur quatre. Les trois autres sont à toi, et ce sont eux qui font la différence entre un programme qui a l'air de marcher et un programme qui marche.</p>
+<p>Côté outils, il te faut Python (étape 1) et un assistant conversationnel, n'importe lequel : une offre gratuite en ligne suffit, ou un modèle installé chez toi comme dans le tutoriel <a href="ia-en-local.html">Faire tourner une IA sur ton PC</a>.</p>
+
+<h2 id="e1"><small>Étape 1 · 15 minutes</small>Installer Python et lancer un premier script</h2>
+<h3>Installer</h3>
+<ul>
+  <li><strong>Windows et macOS</strong> : télécharge Python 3 sur <strong>python.org</strong>, rubrique des téléchargements, et lance l'installateur. Sous Windows, si une case propose d'ajouter Python au <code>PATH</code>, coche-la : c'est ce qui permet de l'appeler depuis le terminal.</li>
+  <li><strong>Linux</strong> : Python 3 est presque toujours déjà là.</li>
+</ul>
+<p>Ouvre un <strong>terminal</strong>, la fenêtre où l'on tape des commandes (sous Windows : menu Démarrer, tape « Terminal » ou « PowerShell » ; sous macOS : l'application Terminal). Vérifie :</p>
+<div class="code short"><button type="button">Copier</button><pre>python --version</pre></div>
+<p>Tu dois lire <code>Python 3</code> suivi d'un numéro de version. Sous macOS et Linux, la commande s'appelle <code>python3</code> : dans toute la suite, remplace <code>python</code> par <code>python3</code>. Sous Windows, si <code>python</code> ne répond pas, essaie <code>py</code>.</p>
+
+<h3>Ton premier script</h3>
+<p>Crée un dossier <code>duo</code> pour ce tutoriel. Un programme Python est un simple fichier texte dont le nom finit par <code>.py</code>. Pour l'écrire, utilise <strong>IDLE</strong>, le petit éditeur installé avec Python sous Windows et macOS (menu <em>File</em>, <em>New File</em>), ou n'importe quel éditeur de code. Pas un traitement de texte : il ajouterait de la mise en forme invisible.</p>
+<p>Écris ces deux lignes et enregistre le fichier dans ton dossier sous le nom <code>bonjour.py</code> :</p>
+<div class="code short"><button type="button">Copier</button><pre>print("Bonjour !")
+print("2 + 3 =", 2 + 3)</pre></div>
+<p>Pour le lancer, le terminal doit être placé dans ton dossier. Sous Windows 11, le plus simple : ouvre le dossier dans l'Explorateur, clic droit dans une zone vide, « Ouvrir dans le Terminal ». Sous macOS, tape <code>cd</code> suivi d'une espace dans le Terminal, glisse le dossier dans la fenêtre et valide. Puis :</p>
+<div class="code short"><button type="button">Copier</button><pre>python bonjour.py</pre></div>
+<p>Le terminal affiche <code>Bonjour !</code> puis <code>2 + 3 = 5</code>. <code>print</code> affiche ce qu'on lui donne entre parenthèses : du texte entre guillemets, ou le résultat d'un calcul. Dans IDLE, tu peux aussi lancer le script avec la touche F5 (menu <em>Run</em>, <em>Run Module</em>).</p>
+
+<h2 id="e2"><small>Étape 2 · 30 minutes</small>Variables, conditions, boucles</h2>
+<p>Trois idées suffisent pour lire la plupart des programmes de débutant. Tape chaque exemple toi-même au lieu de le copier : c'est en faisant des fautes de frappe qu'on apprend à lire les messages d'erreur.</p>
+
+<h3>Les variables : donner un nom à une valeur</h3>
+<div class="code short"><button type="button">Copier</button><pre>prenom = "Lina"      # du texte, toujours entre guillemets
+age = 16             # un nombre entier
+taille = 1.68        # un nombre à virgule (avec un point, pas une virgule)
+
+print(f"{prenom} a {age} ans et mesure {taille} m.")
+print("Dans 5 ans, elle aura", age + 5, "ans.")</pre></div>
+<p>Le signe <code>=</code> ne veut pas dire « est égal à » mais « range cette valeur sous ce nom ». Tout ce qui suit un <code>#</code> est un commentaire, que Python ignore. Le <code>f</code> devant les guillemets permet d'insérer des variables dans un texte, entre accolades.</p>
+<p>Une variable peut aussi venir du clavier. <code>input</code> pose une question et renvoie toujours du <strong>texte</strong> : pour calculer, il faut le convertir en nombre avec <code>int</code> (entier) ou <code>float</code> (à virgule).</p>
+<div class="code short"><button type="button">Copier</button><pre>prix = float(input("Prix de la pizza : "))
+personnes = int(input("Nombre de personnes : "))
+
+part = prix / personnes
+print("Chacun paie", round(part, 2), "euros.")</pre></div>
+<p>Lance-le, réponds 27 et 4 : il affiche <code>Chacun paie 6.75 euros.</code> Essaie ensuite de répondre « abc » au prix. Le programme s'arrête avec un message qui finit par <code>ValueError: could not convert string to float: 'abc'</code>.</p>
+<div class="box"><strong>Lire un message d'erreur.</strong> Python affiche plusieurs lignes, et la plus utile est la <strong>dernière</strong> : elle donne le type d'erreur et sa cause. Juste au-dessus, tu trouves le nom du fichier et le numéro de la ligne concernée. Une erreur n'est pas une catastrophe, c'est Python qui te dit où regarder.</div>
+
+<h3>Les conditions : choisir quoi faire</h3>
+<div class="code short"><button type="button">Copier</button><pre>temperature = float(input("Température dehors : "))
+
+if temperature &lt; 0:
+    print("Il gèle : gants et bonnet.")
+elif temperature &lt; 15:
+    print("Il fait frais : prends une veste.")
+else:
+    print("Il fait doux.")</pre></div>
+<p>Python teste les conditions dans l'ordre et s'arrête à la première qui est vraie. <code>elif</code> veut dire « sinon, si », <code>else</code> veut dire « dans tous les autres cas ». Deux détails obligatoires : les <strong>deux-points</strong> à la fin de la ligne, et le <strong>décalage de quatre espaces</strong> des lignes qui en dépendent. Ce décalage, l'indentation, n'est pas de la décoration : c'est lui qui dit à Python quelles lignes appartiennent à la condition.</p>
+<p>Pour comparer : <code>&lt;</code> et <code>&gt;</code>, <code>&lt;=</code> (inférieur ou égal), <code>&gt;=</code>, <code>==</code> (égal, avec deux signes) et <code>!=</code> (différent).</p>
+
+<h3>Les boucles : répéter</h3>
+<div class="code short"><button type="button">Copier</button><pre>depenses = [12.5, 3, 40, 7.25]
+
+total = 0
+for montant in depenses:
+    total = total + montant
+print("Total des dépenses :", total)
+
+for i in range(1, 11):
+    print(i, "x 7 =", i * 7)</pre></div>
+<p>La première boucle parcourt une <strong>liste</strong> (des valeurs entre crochets) : à chaque tour, <code>montant</code> prend la valeur suivante, et on l'ajoute au total. Elle affiche <code>62.75</code>. La seconde utilise <code>range(1, 11)</code>, qui compte de 1 à 10 : <code>range</code> s'arrête toujours <strong>juste avant</strong> son second nombre. C'est un piège classique, retiens-le pour l'étape 4.</p>
+
+<h3>Tout ensemble : un jeu en quinze lignes</h3>
+<div class="code short"><button type="button">Copier</button><pre>import random
+
+secret = random.randint(1, 100)
+essais = 0
+proposition = 0
+
+while proposition != secret:
+    proposition = int(input("Ton nombre (de 1 à 100) : "))
+    essais = essais + 1
+    if proposition &lt; secret:
+        print("Plus grand.")
+    elif proposition &gt; secret:
+        print("Plus petit.")
+
+print(f"Gagné en {essais} essais !")</pre></div>
+<p><code>while</code> répète tant que sa condition est vraie : ici, tant que tu n'as pas trouvé. <code>import random</code> charge un outil livré avec Python pour tirer des nombres au hasard. Joue une partie, puis relis le programme ligne par ligne en te demandant à chaque fois : que vaut <code>proposition</code> ? que vaut <code>essais</code> ? C'est exactement le travail du temps « Comprendre ».</p>
+
+<h2 id="e3"><small>Étape 3 · 15 minutes</small>Rédiger une bonne demande de code</h2>
+<p>Premier et deuxième temps de la méthode : <strong>Décrire</strong>, puis <strong>Générer</strong>. Une IA code ce que tu écris, pas ce que tu penses. Si ta description a un trou, elle le remplit avec une supposition, et tu ne le sauras pas.</p>
+<div class="ask"><b>Avant</b>Fais-moi un programme pour les prix d'entrée de la piscine.</div>
+<div class="ask"><b>Après</b>Écris en Python 3, sans bibliothèque externe, une fonction prix_entree(age) qui renvoie le prix d'entrée d'une piscine en euros : gratuit pour les moins de 12 ans, 5 euros de 12 à 17 ans inclus, 9 euros à partir de 18 ans. Je débute : utilise des noms en français, pas d'écriture compacte, et explique chaque ligne après le code.</div>
+<p>Ce que contient la bonne version, et que tu remettras dans toutes tes demandes de code :</p>
+<ul>
+  <li><strong>Le langage et ses limites</strong> : Python 3, sans bibliothèque externe. Sinon l'IA peut utiliser un outil que tu n'as pas installé.</li>
+  <li><strong>Ce qui entre et ce qui sort</strong> : une fonction qui reçoit un âge et renvoie un prix. Une <strong>fonction</strong> est un bout de programme qui porte un nom, reçoit des valeurs et en renvoie une avec <code>return</code>.</li>
+  <li><strong>Les règles exactes, bornes comprises</strong> : « de 12 à 17 ans inclus ». Les erreurs se cachent presque toujours aux frontières.</li>
+  <li><strong>Ton niveau</strong> : sans ça, tu reçois du code correct mais illisible pour toi.</li>
+  <li><strong>L'explication</strong> : demandée d'avance, elle prépare le temps « Comprendre ».</li>
+</ul>
+<p>Envoie cette demande à ton IA et garde sa réponse sous les yeux. Tu vas la comparer avec celle de l'étape suivante.</p>
+
+<h2 id="e4"><small>Étape 4 · 20 minutes</small>Lire et corriger le code généré</h2>
+<p>Voici une réponse comme une IA peut en donner à la demande précédente. Enregistre-la dans <code>tarif.py</code> et lance-la.</p>
+<div class="code short"><button type="button">Copier</button><pre>def prix_entree(age):
+    """Renvoie le prix de l'entrée en euros selon l'âge."""
+    if age &lt; 12:
+        return 0
+    elif age &gt; 12 and age &lt; 18:
+        return 5
+    else:
+        return 9
+
+
+print(prix_entree(8))
+print(prix_entree(15))
+print(prix_entree(30))</pre></div>
+<p>Le programme affiche <code>0</code>, <code>5</code> et <code>9</code>. Aucun message d'erreur, les trois résultats sont justes. Tout va bien ? Non : ce code contient un bug. Avant de lire la suite, prends deux minutes pour le chercher.</p>
+
+<h3>Comprendre : lire ligne par ligne</h3>
+<p><code>def prix_entree(age):</code> crée la fonction. Ensuite, trois cas : moins de 12 ans, zéro. Entre 12 et 18, cinq euros. Sinon, neuf euros. À la lecture rapide, ça correspond à la demande. C'est le danger d'un code propre : il inspire confiance.</p>
+
+<h3>Tester : des valeurs dont tu connais la réponse</h3>
+<p>Un test, c'est une valeur d'entrée et le résultat que tu attends, <strong>écrit avant</strong> de lancer le programme. Les trois <code>print</code> du code testent le milieu de chaque tranche. Les erreurs sont aux frontières : il faut tester chaque borne, et la valeur juste à côté.</p>
+<table>
+  <thead><tr><th>Âge</th><th>Pourquoi ce test</th><th class="num">Attendu</th><th class="num">Obtenu</th></tr></thead>
+  <tbody>
+    <tr><td>11</td><td>Dernier âge gratuit</td><td class="num">0</td><td class="num">0</td></tr>
+    <tr><td>12</td><td>Premier âge à 5 euros</td><td class="num">5</td><td class="num"><strong>9</strong></td></tr>
+    <tr><td>17</td><td>Dernier âge à 5 euros</td><td class="num">5</td><td class="num">5</td></tr>
+    <tr><td>18</td><td>Premier âge à 9 euros</td><td class="num">9</td><td class="num">9</td></tr>
+  </tbody>
+</table>
+<p>Un enfant de 12 ans paie le plein tarif. Maintenant qu'on sait où chercher, la cause saute aux yeux : <code>age &gt; 12</code> veut dire « strictement plus de 12 ». Douze ans tout juste n'est ni « moins de 12 » ni « plus de 12 », et tombe dans le <code>else</code>.</p>
+<div class="box hot"><strong>La règle.</strong> Un code qui se lance sans erreur n'est pas un code juste. Tant que tu ne l'as pas testé avec des valeurs dont tu connais le résultat, bornes comprises, considère qu'il est faux.</div>
+
+<h3>Corriger, et garder les tests</h3>
+<p>La correction tient en une ligne. Comme Python a déjà écarté les moins de 12 ans à la ligne du dessus, il suffit d'écrire :</p>
+<div class="code short"><button type="button">Copier</button><pre>    elif age &lt; 18:</pre></div>
+<p>Plutôt que de vérifier à l'œil à chaque fois, écris tes tests dans le fichier. Remplace les trois <code>print</code> par :</p>
+<div class="code short"><button type="button">Copier</button><pre>assert prix_entree(11) == 0
+assert prix_entree(12) == 5
+assert prix_entree(17) == 5
+assert prix_entree(18) == 9
+print("Tous les tests passent.")</pre></div>
+<p><code>assert</code> vérifie qu'une chose est vraie et arrête le programme si elle ne l'est pas. Avec le code d'origine, tu obtiens ceci :</p>
+<div class="code short"><button type="button">Copier</button><pre>    assert prix_entree(12) == 5
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError</pre></div>
+<p>Avec la ligne corrigée : <code>Tous les tests passent.</code> Garde ces tests. Chaque fois que toi ou l'IA modifiez la fonction, tu les relances et tu sais en une seconde si quelque chose a cassé.</p>
+<p>Tu peux aussi faire corriger l'IA. Ne lui dis pas « ça ne marche pas » : donne-lui le test qui échoue.</p>
+<div class="ask"><b>La demande de correction</b>Avec prix_entree(12) j'obtiens 9 alors que j'attends 5. Trouve la cause, corrige uniquement la ligne concernée et explique l'erreur en une phrase.</div>
+<p>Compare maintenant avec le code que ton IA t'a donné à l'étape 3. Fais-lui passer les quatre mêmes tests.</p>
+
+<h2 id="e5"><small>Étape 5 · 40 minutes</small>Mini projet : un convertisseur d'unités</h2>
+<p>On applique les quatre temps à un vrai petit outil. Le but : taper <code>python convertir.py 5 km mi</code> et lire <code>5 km = 3.10686 mi</code>.</p>
+
+<h3>Décrire</h3>
+<div class="ask"><b>La demande</b>Écris en Python 3, avec la bibliothèque standard uniquement, un script convertir.py qui s'utilise en ligne de commande : « python convertir.py 5 km mi » affiche « 5 km = 3.10686 mi ». Unités : longueurs (mm, cm, m, km, in, ft, mi), masses (g, kg, oz, lb), températures (c, f, k). La conversion doit être dans une fonction convertir(valeur, de, vers) que je peux tester à part. Si les deux unités ne sont pas de la même famille, ou si une unité est inconnue, affiche un message d'erreur clair en français, pas une erreur Python. Accepte les majuscules et la virgule décimale. Sans argument, affiche le mode d'emploi. Je débute : code simple et commenté.</div>
+<p>Remarque les quatre choses qui évitent les mauvaises surprises : un exemple exact d'utilisation, la liste fermée des unités, le comportement en cas d'erreur, et une fonction séparée pour pouvoir tester.</p>
+
+<h3>Générer</h3>
+<p>Voici le programme obtenu, relu et testé. Enregistre-le dans <code>convertir.py</code>. Celui que te donne ton IA sera différent : c'est normal, et c'est justement pour ça que les deux temps suivants existent.</p>
+<div class="code"><button type="button">Copier</button><pre>import sys
+
+# Ce que vaut chaque unité dans l'unité de base de sa famille
+LONGUEURS = {"mm": 0.001, "cm": 0.01, "m": 1, "km": 1000,
+             "in": 0.0254, "ft": 0.3048, "mi": 1609.344}        # base : le mètre
+MASSES = {"g": 1, "kg": 1000, "oz": 28.349523125, "lb": 453.59237}   # base : le gramme
+TEMPERATURES = ["c", "f", "k"]
+
+
+def convertir(valeur, de, vers):
+    """Convertit valeur de l'unité de vers l'unité vers."""
+    for famille in [LONGUEURS, MASSES]:
+        if de in famille and vers in famille:
+            return valeur * famille[de] / famille[vers]
+
+    if de in TEMPERATURES and vers in TEMPERATURES:
+        # Étape 1 : tout ramener en degrés Celsius
+        if de == "f":
+            valeur = (valeur - 32) * 5 / 9
+        elif de == "k":
+            valeur = valeur - 273.15
+        # Étape 2 : partir des Celsius vers l'unité demandée
+        if vers == "f":
+            return valeur * 9 / 5 + 32
+        if vers == "k":
+            return valeur + 273.15
+        return valeur
+
+    raise ValueError(f"Je ne sais pas convertir {de} en {vers}.")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        print("Usage   : python convertir.py VALEUR DE VERS")
+        print("Exemple : python convertir.py 5 km mi")
+        print("Unités  :", " ".join(list(LONGUEURS) + list(MASSES) + TEMPERATURES))
+        sys.exit(1)
+
+    de = sys.argv[2].lower()
+    vers = sys.argv[3].lower()
+    try:
+        valeur = float(sys.argv[1].replace(",", "."))
+    except ValueError:
+        print("Erreur : la valeur doit être un nombre, par exemple 5 ou 2,5.")
+        sys.exit(1)
+
+    try:
+        resultat = convertir(valeur, de, vers)
+    except ValueError as erreur:
+        print("Erreur :", erreur)
+        sys.exit(1)
+
+    print(f"{valeur:g} {de} = {resultat:.6g} {vers}")</pre></div>
+
+<h3>Comprendre</h3>
+<ul>
+  <li><strong>Les dictionnaires</strong> (entre accolades) associent un nom à une valeur : <code>LONGUEURS["km"]</code> vaut 1000, parce qu'un kilomètre vaut 1000 mètres.</li>
+  <li><strong>L'idée centrale</strong> : on ne stocke pas une formule pour chaque paire d'unités. On passe par une unité de base. <code>valeur * famille[de]</code> convertit en mètres, puis <code>/ famille[vers]</code> convertit des mètres vers l'unité voulue. Ajouter une unité, c'est ajouter une seule entrée au dictionnaire.</li>
+  <li><strong>Les températures sont à part</strong>, parce qu'on ne passe pas de l'une à l'autre par une simple multiplication : il y a un décalage (0 °C vaut 32 °F). On ramène tout en Celsius, puis on repart.</li>
+  <li><strong><code>raise ValueError(...)</code></strong> signale un problème. Plus bas, <code>try</code> et <code>except</code> l'attrapent pour afficher un message propre au lieu d'un plantage.</li>
+  <li><strong><code>sys.argv</code></strong> est la liste des mots tapés dans le terminal : le nom du script, puis tes trois arguments. D'où le test <code>len(sys.argv) != 4</code>.</li>
+  <li><strong><code>if __name__ == "__main__":</code></strong> veut dire « seulement si ce fichier est lancé directement ». Grâce à cette ligne, un autre fichier peut emprunter la fonction <code>convertir</code> sans déclencher l'affichage. On s'en sert tout de suite.</li>
+</ul>
+<p>Une ligne te résiste ? Colle-la dans ta conversation et demande : « Explique-moi cette ligne comme à un débutant, avec un exemple chiffré. »</p>
+
+<h3>Tester</h3>
+<p>D'abord à la main, avec des conversions que tu connais ou que tu peux vérifier :</p>
+<div class="code short"><button type="button">Copier</button><pre>python convertir.py 5 km mi        # 5 km = 3.10686 mi
+python convertir.py 100 c f        # 100 c = 212 f
+python convertir.py 2,5 KG lb      # 2.5 kg = 5.51156 lb
+python convertir.py -40 f c        # -40 f = -40 c
+python convertir.py 1 km kg        # Erreur : Je ne sais pas convertir km en kg.
+python convertir.py abc km m       # Erreur : la valeur doit être un nombre, par exemple 5 ou 2,5.
+python convertir.py                # le mode d'emploi</pre></div>
+<p>Puis par écrit, pour pouvoir tout relancer d'un coup. Crée <code>test_convertir.py</code> dans le même dossier :</p>
+<div class="code short"><button type="button">Copier</button><pre>from convertir import convertir
+
+
+def proche(a, b):
+    return abs(a - b) &lt; 0.000001
+
+
+assert proche(convertir(1, "km", "m"), 1000)
+assert proche(convertir(2.54, "cm", "in"), 1)
+assert proche(convertir(1, "mi", "km"), 1.609344)
+assert proche(convertir(1, "kg", "lb"), 2.2046226218)
+assert proche(convertir(0, "c", "f"), 32)
+assert proche(convertir(100, "c", "f"), 212)
+assert proche(convertir(-40, "f", "c"), -40)
+assert proche(convertir(0, "c", "k"), 273.15)
+assert proche(convertir(5, "m", "m"), 5)
+
+try:
+    convertir(1, "km", "kg")
+    print("ERREUR : km vers kg aurait dû être refusé")
+except ValueError:
+    pass
+
+print("Tous les tests passent.")</pre></div>
+<div class="code short"><button type="button">Copier</button><pre>python test_convertir.py</pre></div>
+<p>Pourquoi la fonction <code>proche</code> au lieu de <code>==</code> ? Parce qu'un ordinateur calcule les nombres à virgule avec de minuscules arrondis : en Python, <code>0.1 + 0.2</code> donne <code>0.30000000000000004</code>. On vérifie donc que deux résultats sont presque égaux. Le dernier bloc teste un refus : convertir des kilomètres en kilogrammes <strong>doit</strong> échouer.</p>
+<p>D'où viennent les valeurs attendues ? Pas de l'IA. De définitions que tu peux contrôler : un pouce vaut 2,54 cm, l'eau gèle à 0 °C soit 32 °F et bout à 100 °C soit 212 °F, et -40 est la seule température identique dans les deux échelles.</p>
+
+<h3>À toi : ajouter les volumes</h3>
+<p>Refais un tour complet de la méthode, en commençant par les tests. Écris d'abord dans <code>test_convertir.py</code> ce que tu attends (1 litre vaut 100 centilitres, 1 litre vaut 1000 millilitres), puis demande le changement :</p>
+<div class="ask"><b>À demander</b>Voici mon script convertir.py. Ajoute une famille de volumes (ml, cl, l) sur le même modèle que les longueurs, sans modifier le reste. Montre-moi uniquement les lignes ajoutées ou changées.</div>
+<p>Lis la réponse, applique-la, relance tous les tests. Les anciens doivent toujours passer : c'est la preuve que l'ajout n'a rien cassé.</p>
+
+<h2 id="pannes"><small>Dépannage</small>Quand ça ne marche pas</h2>
+<table>
+  <thead><tr><th>Ce que tu observes</th><th>La cause probable</th><th>Quoi faire</th></tr></thead>
+  <tbody>
+    <tr><td>Le terminal ne connaît pas <code>python</code></td><td>Python n'est pas dans le <code>PATH</code>, ou la commande a un autre nom</td><td>Essaie <code>py</code> (Windows) ou <code>python3</code> (macOS, Linux). Sinon, réinstalle en cochant l'ajout au <code>PATH</code></td></tr>
+    <tr><td><code>can't open file</code> ... <code>No such file or directory</code></td><td>Le terminal n'est pas dans le dossier du script</td><td>Ouvre le terminal dans le bon dossier (étape 1) et vérifie le nom du fichier</td></tr>
+    <tr><td><code>SyntaxError</code></td><td>Parenthèse, guillemet ou deux-points oublié</td><td>Regarde la ligne indiquée, et celle juste au-dessus</td></tr>
+    <tr><td><code>IndentationError</code></td><td>Décalage manquant ou irrégulier</td><td>Quatre espaces par niveau, partout. Ne mélange pas espaces et tabulations</td></tr>
+    <tr><td><code>NameError: name ... is not defined</code></td><td>Faute de frappe dans un nom, ou variable utilisée avant d'être créée</td><td>Compare l'orthographe du nom à l'endroit où il est créé</td></tr>
+    <tr><td><code>ValueError: could not convert string to float</code></td><td>Du texte là où le programme attend un nombre</td><td>Tape un nombre, avec un point pour les décimales</td></tr>
+    <tr><td><code>ModuleNotFoundError: No module named 'convertir'</code></td><td>Le fichier de test n'est pas dans le même dossier que <code>convertir.py</code></td><td>Mets les deux fichiers ensemble et lance le test depuis ce dossier</td></tr>
+    <tr><td><code>ModuleNotFoundError</code> sur un autre nom</td><td>Le code de l'IA utilise une bibliothèque que tu n'as pas</td><td>Redemande une version « avec la bibliothèque standard uniquement »</td></tr>
+    <tr><td>L'IA corrige un bug et en crée un autre</td><td>Elle a réécrit plus que nécessaire</td><td>Demande de ne changer que la ligne concernée, et relance tous tes tests</td></tr>
+  </tbody>
+</table>
+
+<h2 id="suite"><small>Et après</small>Ce que tu peux construire ensuite</h2>
+<ul>
+  <li><strong>Refaire la méthode sur ton idée.</strong> Un calculateur de moyenne avec coefficients, un générateur de listes de courses, un minuteur de révisions. Petit projet, description précise, tests d'abord.</li>
+  <li><strong>Brancher Python sur une IA.</strong> Un script de vingt lignes suffit pour envoyer une question à un modèle qui tourne sur ta machine : c'est l'étape 4 du tutoriel <a href="ia-en-local.html">Faire tourner une IA sur ton PC</a>.</li>
+  <li><strong>Passer au matériel.</strong> La même méthode sert à programmer un robot, avec une raison de plus de tester petit : là, un bug fait bouger des moteurs. C'est le tutoriel <a href="bras-robotique.html">Monter et piloter un bras robotique 4 axes</a>.</li>
+</ul>
+
+<div class="box help"><strong>Bloqué, ou envie de montrer ce que tu as fait ?</strong> Écris-nous, on répond à tout le monde. <a class="btn k sm" href="../index.html#contact">Nous écrire <span class="ar">&rarr;</span></a></div>
+<p class="end">Fiche rédigée par l'association Axone, publiée sous licence CC BY-SA 4.0 : tu peux la partager et l'adapter en citant la source et en conservant la même licence. Contact : contact@axone-asso.fr</p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>Axone, association loi 1901 à but non lucratif. Contenus sous licence CC BY-SA 4.0.</span>
+      <span><a href="../index.html#tutos">Tutoriels</a><a href="../index.html#adherer">Adhérer</a><a href="../index.html#contact">Contact</a></span>
+    </div>
+    <div class="mark" aria-hidden="true">Axone</div>
+  </div>
+</footer>
+
+<script>
+{
+document.querySelectorAll('.code button').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copié'; }
+  catch { b.textContent = 'Sélectionne le code'; }
+  setTimeout(() => b.textContent = 'Copier', 1800);
+});
+}
+</script>
+</body>
+</html>

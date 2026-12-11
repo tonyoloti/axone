@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bien parler à une IA | Axone</title>
+<meta name="description" content="Tutoriel complet : comprendre ce que fait un modèle de langage, écrire une demande claire en quatre ingrédients, faire corriger la réponse et repérer quand l'IA invente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tuto.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../index.html" aria-label="Axone, accueil">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="7" y1="19" x2="19" y2="7" stroke="#fff" stroke-width="2"/><circle cx="7" cy="19" r="4.5" fill="#ff4f00"/><circle cx="19" cy="7" r="3.5" fill="#0e0e10" stroke="#fff" stroke-width="2"/></svg>
+    Axone
+  </a>
+  <nav><a href="../index.html#tutos">Tous les tutoriels</a><a href="../index.html#contact">Contact</a></nav>
+  <a class="btn a sm" href="../fiches/bien-parler-a-une-ia.pdf" download>Fiche PDF &darr;</a>
+</header>
+
+<section class="top dark">
+  <div class="wrap">
+    <div class="brand print-only">Axone <span>Fiche tutoriel · IA</span></div>
+    <span class="eye">IA · Débutant</span>
+    <h1>Bien parler à une <i>IA</i></h1>
+    <p class="lead">Comprendre ce que la machine fait vraiment, lui écrire des demandes claires, la faire corriger et repérer le moment où elle invente.</p>
+    <ul class="meta">
+      <li>Durée<b>1 heure</b></li>
+      <li>Matériel<b>Un ordinateur ou un téléphone</b></li>
+      <li>Prérequis<b>Aucun</b></li>
+    </ul>
+    <div class="cta">
+      <a class="btn a dl" href="../fiches/bien-parler-a-une-ia.pdf" download>Télécharger la fiche PDF <span class="ar">&darr;</span></a>
+      <a class="btn o" href="../index.html#tutos">Retour au catalogue</a>
+    </div>
+  </div>
+</section>
+
+<div class="toc"><div class="wrap">
+  <a href="#outil">Avant de commencer</a><a href="#e1">1. Ce qu'elle fait</a><a href="#e2">2. Les quatre ingrédients</a><a href="#e3">3. Affiner</a><a href="#e4">4. Repérer l'invention</a><a href="#pannes">Dépannage</a><a href="#memo">Fiche mémo</a>
+</div></div>
+
+<article>
+<p class="intro">Deux personnes posent la même question à la même IA. L'une obtient un texte vague qu'elle jette, l'autre une réponse qu'elle peut utiliser. La différence ne vient pas de l'outil : elle vient de la façon de demander, et de ce qu'on fait de la réponse.</p>
+<p>Ce tutoriel se fait clavier en main. À chaque étape tu as un exercice à faire tout de suite, avec ta propre IA. À la fin, tu sais écrire une demande en quatre ingrédients, améliorer une réponse en trois échanges, et tu sais dans quels cas ne pas croire ce que tu lis.</p>
+
+<h2 id="outil"><small>Avant de commencer</small>Ce qu'il te faut</h2>
+<p>Un assistant conversationnel, c'est tout. N'importe lequel convient : la plupart ont une offre gratuite, sur le web ou en application, et tout ce qui suit marche avec tous. Tu peux aussi utiliser un modèle installé sur ta machine (c'est le sujet du tutoriel <a href="ia-en-local.html">Faire tourner une IA sur ton PC</a>).</p>
+<p>Prends aussi de quoi noter : tu vas comparer des réponses entre elles.</p>
+<div class="box"><strong>Trois mots de vocabulaire.</strong> Un <strong>modèle de langage</strong> est le programme qui produit le texte. La <strong>demande</strong> (on dit aussi « prompt ») est ce que tu lui écris. La <strong>conversation</strong> est la suite de tes demandes et de ses réponses : le modèle la relit en entier à chaque fois que tu envoies un message.</div>
+
+<h2 id="e1"><small>Étape 1 · 10 minutes</small>Ce qu'un modèle de langage fait vraiment</h2>
+<p>Un modèle de langage a été entraîné sur une énorme quantité de textes. Il y a appris une seule chose : <strong>continuer un texte</strong>. Tu lui donnes un début, il calcule le morceau de mot le plus probable pour la suite, l'ajoute, et recommence, morceau après morceau, jusqu'à la fin de sa réponse.</p>
+<p>Si tu écris « Le chat dort sur le », la suite probable est « canapé » ou « lit ». Le modèle ne va pas voir un chat. Il ne consulte pas une encyclopédie. Il produit la suite qui ressemble le plus à ce qu'il a vu pendant son entraînement.</p>
+<p>Cela explique à la fois ses forces et ses pannes :</p>
+<ul>
+  <li><strong>Il écrit bien sur presque tout.</strong> Reformuler, résumer, expliquer, traduire, proposer des idées, écrire du code : ce sont des suites de texte, il est fait pour ça.</li>
+  <li><strong>Il ne « sait » pas, il prédit.</strong> Une phrase fausse mais plausible sort avec le même aplomb qu'une phrase vraie. Rien dans le ton ne te prévient.</li>
+  <li><strong>Il ne connaît pas ce qui est arrivé après son entraînement</strong>, sauf si l'outil que tu utilises fait une recherche sur le web avant de répondre.</li>
+  <li><strong>Il ne te connaît pas.</strong> Il n'a que ce que tu as écrit dans la conversation. Ce que tu ne dis pas, il le devine, et il devine la situation la plus banale.</li>
+  <li><strong>Il y a une part de hasard.</strong> La même demande posée deux fois ne donne pas deux fois la même réponse.</li>
+</ul>
+<div class="box"><strong>Exercice 1 (5 minutes).</strong> Ouvre deux conversations neuves et pose dans chacune la même demande : « Propose un seul nom pour un chat roux. » Compare les deux réponses. Ensuite, demande : « Quel temps fait-il chez moi en ce moment ? » Regarde ce qui se passe : soit l'IA dit qu'elle ne peut pas le savoir, soit l'outil lance une recherche, soit elle répond au hasard. Dans les trois cas, tu viens de voir qu'elle n'a pas d'yeux sur le monde.</div>
+<p>À retenir pour la suite : puisque le modèle prolonge ton texte, <strong>la qualité de ce que tu écris décide de la qualité de ce qu'il écrit</strong>. C'est l'étape 2. Et puisqu'il prédit sans savoir, <strong>tu restes responsable de vérifier</strong>. C'est l'étape 4.</p>
+
+<h2 id="e2"><small>Étape 2 · 20 minutes</small>Les quatre ingrédients d'une bonne demande</h2>
+<p>Une bonne demande contient quatre choses : le <strong>contexte</strong>, une <strong>tâche précise</strong>, des <strong>exemples</strong> et le <strong>format attendu</strong>. Tu n'as pas besoin de formule magique ni de politesse particulière. Écris comme tu expliquerais le travail à une personne compétente qui ne sait rien de toi.</p>
+
+<h3>1. Le contexte : qui, pour qui, pourquoi</h3>
+<div class="ask"><b>Avant</b>Écris un mail pour demander un stage.</div>
+<div class="ask"><b>Après</b>Je suis en seconde et je cherche un stage d'observation d'une semaine en février dans un garage automobile de ma ville. Je n'ai aucune expérience professionnelle, mais je répare moi-même mon vélo et mon scooter. Écris un mail au gérant, que je ne connais pas, pour lui demander s'il accepterait de me prendre.</div>
+<p>Sans contexte, l'IA écrit le mail de tout le monde, donc de personne. Avec, elle peut parler de ton scooter, et c'est ce détail qui donne envie de te répondre.</p>
+
+<h3>2. La tâche précise : un verbe, une limite</h3>
+<div class="ask"><b>Avant</b>Parle-moi de la photosynthèse.</div>
+<div class="ask"><b>Après</b>Explique la photosynthèse à un élève de cinquième en cinq phrases. Ensuite, pose-moi trois questions pour vérifier que j'ai compris, sans donner les réponses.</div>
+<p>« Parle-moi de » ne dit pas quoi faire. Choisis un verbe qui se vérifie : résume, compare, corrige, classe, explique, propose. Et dis où ça s'arrête : cinq phrases, trois idées, un seul paragraphe.</p>
+
+<h3>3. Les exemples : montre au lieu de décrire</h3>
+<div class="ask"><b>Avant</b>Trouve des noms pour mon club de robotique.</div>
+<div class="ask"><b>Après</b>Trouve dix noms pour un club de robotique de collégiens. J'aime les noms comme « Les Boulons » ou « Court-Circuit » : courts, drôles, en français. Je ne veux pas de nom en anglais ni de nom qui contient « tech » ou « robo ».</div>
+<p>Un exemple vaut dix adjectifs. Si tu veux un texte dans ton style, colle un texte que tu as écrit. Si tu sais ce que tu ne veux pas, dis-le aussi.</p>
+
+<h3>4. Le format attendu : la forme de la réponse</h3>
+<div class="ask"><b>Avant</b>Compare le vélo et le bus pour aller au lycée.</div>
+<div class="ask"><b>Après</b>Compare le vélo et le bus pour un trajet de 4 km jusqu'au lycée. Réponds par un tableau à trois colonnes (critère, vélo, bus) et cinq lignes : coût, durée, météo, fatigue, liberté d'horaires. Termine par une seule phrase de conclusion.</div>
+<p>Longueur, liste ou tableau, ton, langue, niveau de vocabulaire : si tu ne le précises pas, l'IA choisit à ta place, et elle choisit souvent long.</p>
+
+<h3>Le gabarit à recopier</h3>
+<p>Quand tu ne sais pas par où commencer, remplis ces quatre lignes. Tu n'es pas obligé de garder les étiquettes, l'important est que les quatre informations y soient.</p>
+<div class="code short"><button type="button">Copier</button><pre>Contexte : [qui je suis, pour qui c'est, ce que j'ai déjà fait ou essayé]
+Tâche    : [un verbe précis et une limite : résume en 5 lignes, propose 3 idées...]
+Exemple  : [un modèle de ce que je veux, ou de ce que je ne veux pas]
+Format   : [longueur, liste ou tableau, ton, langue]</pre></div>
+
+<div class="box"><strong>Exercice 2 (10 minutes).</strong> Choisis une vraie demande de ta semaine : un message à écrire, une notion à réviser, un repas à organiser. Écris-la d'abord en une ligne, comme tu l'aurais fait avant, et envoie-la. Ouvre ensuite une conversation neuve et envoie la version à quatre ingrédients. Mets les deux réponses côte à côte et note deux différences concrètes.</div>
+<div class="box"><strong>Ce que tu colles, tu le confies.</strong> Avec un outil en ligne, ton texte part sur les serveurs d'une entreprise. N'y mets pas de mot de passe, de numéro de carte, de document confidentiel, ni d'informations personnelles sur quelqu'un d'autre. Remplace les noms par des initiales, ou utilise un modèle qui tourne sur ta machine.</div>
+
+<h2 id="e3"><small>Étape 3 · 15 minutes</small>Faire corriger et affiner</h2>
+<p>La première réponse est un brouillon. Les bons résultats arrivent au deuxième ou au troisième échange, parce que tu réagis à quelque chose de concret au lieu d'essayer de tout prévoir d'avance. Voici les quatre gestes qui servent le plus.</p>
+
+<h3>Dire précisément ce qui ne va pas</h3>
+<p>« C'est pas terrible » ne lui apprend rien. Nomme le défaut et la direction.</p>
+<div class="ask"><b>À écrire</b>C'est trop long et trop formel. Garde les mêmes idées, divise la longueur par deux, et écris comme si je parlais à un voisin que je connais un peu.</div>
+
+<h3>Demander des alternatives</h3>
+<p>Tu choisis mieux entre trois propositions qu'en jugeant une seule.</p>
+<div class="ask"><b>À écrire</b>Donne-moi trois versions vraiment différentes : une sérieuse, une drôle, une en deux phrases. Dis-moi en une ligne dans quel cas tu choisirais chacune.</div>
+
+<h3>Lui faire critiquer sa propre réponse</h3>
+<p>Un modèle repère souvent des défauts dans un texte qu'on lui demande de relire, y compris dans le sien. Profites-en.</p>
+<div class="ask"><b>À écrire</b>Relis ta réponse comme un professeur exigeant. Liste ses trois plus grosses faiblesses, puis réécris-la en les corrigeant.</div>
+
+<h3>Lui faire poser les questions</h3>
+<p>Quand tu ne sais pas quel contexte donner, inverse les rôles.</p>
+<div class="ask"><b>À écrire</b>Avant de répondre, pose-moi les questions dont tu as besoin pour faire un bon travail. Cinq au maximum.</div>
+
+<div class="box"><strong>Deux pièges.</strong> Le premier : une IA a tendance à aller dans ton sens. Si tu écris « tu es sûre ? » ou « c'est faux, non ? », elle change souvent d'avis, même quand elle avait raison. Pour contrôler un point, demande-lui de détailler son raisonnement étape par étape, puis vérifie ailleurs. Le second : quand une conversation tourne en rond, elle s'appuie sur ses propres réponses ratées. Ouvre une conversation neuve et repars avec une demande améliorée.</div>
+<div class="box"><strong>Exercice 3 (10 minutes).</strong> Reprends la meilleure réponse de l'exercice 2. Enchaîne trois messages : un défaut précis à corriger, une demande de trois versions, puis la relecture critique. Compare le texte final avec le premier jet.</div>
+
+<h2 id="e4"><small>Étape 4 · 15 minutes</small>Repérer une réponse inventée</h2>
+<p>Quand le modèle n'a pas l'information, il ne laisse pas un blanc : il écrit la suite la plus plausible. Cela donne une date qui semble juste, un chiffre précis, une citation bien tournée, un titre de livre crédible, et tout peut être faux. On appelle ça une hallucination.</p>
+<div class="box hot"><strong>La règle.</strong> Une IA écrit le faux avec la même assurance que le vrai. Tout ce qui compte (un chiffre, une date, une citation, un conseil que tu vas suivre) se vérifie dans une source indépendante avant d'être utilisé ou répété.</div>
+
+<h3>Vérifier en trois gestes</h3>
+<ol>
+  <li><strong>Isole les faits vérifiables.</strong> Dans la réponse, repère les noms propres, les dates, les nombres, les citations et les références. Ce sont eux qui sont inventés le plus souvent, pas les idées générales.</li>
+  <li><strong>Contrôle chaque fait ailleurs.</strong> Une encyclopédie, un site officiel, ton manuel, une personne qui sait. Redemander à la même IA ne compte pas comme une vérification.</li>
+  <li><strong>Demande les sources, puis ouvre-les.</strong> Une source peut être inventée elle aussi, ou exister sans dire ce que l'IA lui fait dire. Un lien que tu n'as pas ouvert ne prouve rien.</li>
+</ol>
+<div class="ask"><b>À écrire</b>Pour chaque fait de ta réponse, indique si tu en es certaine, assez sûre ou pas sûre, et donne une source que je peux consulter. Si tu ne sais pas, écris « je ne sais pas ».</div>
+<p>Cette demande ne garantit rien, mais elle te montre où regarder en premier, et elle autorise l'IA à dire qu'elle ne sait pas.</p>
+
+<h3>Quand faire confiance, et quand ne pas</h3>
+<table>
+  <thead><tr><th>Ce que tu demandes</th><th>Confiance</th><th>Ce que tu fais</th></tr></thead>
+  <tbody>
+    <tr><td>Des idées, un plan, un premier jet</td><td>Bonne</td><td>Il n'y a pas de vrai ou de faux : tu choisis et tu réécris.</td></tr>
+    <tr><td>Reformuler ou résumer un texte que tu lui donnes</td><td>Bonne</td><td>Relis en face de l'original : elle peut oublier un point ou en ajouter un.</td></tr>
+    <tr><td>Expliquer une notion scolaire classique</td><td>Assez bonne</td><td>Compare avec ton cours, surtout les définitions et les formules.</td></tr>
+    <tr><td>Un calcul, un comptage, une conversion</td><td>Moyenne</td><td>Refais le calcul à la calculatrice.</td></tr>
+    <tr><td>Des chiffres, des dates, des citations, des références</td><td>Faible</td><td>Vérifie chacun dans une source indépendante.</td></tr>
+    <tr><td>L'actualité récente</td><td>Faible</td><td>Va lire un média directement.</td></tr>
+    <tr><td>Toi, ta ville, une personne ou un lieu peu connus</td><td>Très faible</td><td>Pars du principe que c'est inventé jusqu'à preuve du contraire.</td></tr>
+    <tr><td>Santé, droit, argent</td><td>Jamais seule</td><td>Sers-t'en pour préparer tes questions, puis demande à un professionnel.</td></tr>
+  </tbody>
+</table>
+<div class="box"><strong>Exercice 4 (10 minutes).</strong> Demande à ton IA : « Donne-moi cinq faits précis sur [le nom de ta commune], avec une source pour chacun. » Vérifie les cinq, un par un, sur le site de la mairie ou dans une encyclopédie. Note combien sont exacts, combien sont faux, et combien de sources existent vraiment. Refais l'exercice avec une grande capitale et compare.</div>
+
+<h2 id="pannes"><small>Dépannage</small>Quand la réponse ne te convient pas</h2>
+<table>
+  <thead><tr><th>Ce que tu observes</th><th>La cause probable</th><th>Quoi faire</th></tr></thead>
+  <tbody>
+    <tr><td>La réponse est vague, elle pourrait s'adresser à n'importe qui</td><td>Pas de contexte dans la demande</td><td>Ajoute qui tu es, pour qui c'est, et ce que tu as déjà</td></tr>
+    <tr><td>La réponse est trop longue</td><td>Aucun format demandé</td><td>Donne une longueur : cinq lignes, trois points, un paragraphe</td></tr>
+    <tr><td>Le ton sonne faux, trop poli ou trop enthousiaste</td><td>Pas d'exemple du ton voulu</td><td>Colle un texte écrit par toi et demande le même style</td></tr>
+    <tr><td>Elle oublie une consigne donnée au début</td><td>Conversation devenue trop longue</td><td>Rappelle la consigne, ou repars dans une conversation neuve avec un résumé</td></tr>
+    <tr><td>Elle refait la même erreur malgré tes remarques</td><td>Elle s'appuie sur ses réponses précédentes</td><td>Conversation neuve, demande réécrite avec l'erreur à éviter</td></tr>
+    <tr><td>Elle change d'avis dès que tu doutes</td><td>Elle tend à suivre ton opinion</td><td>Demande le raisonnement étape par étape et vérifie dans une autre source</td></tr>
+    <tr><td>La source citée est introuvable</td><td>Source inventée</td><td>N'utilise ni la source ni le fait qu'elle était censée prouver</td></tr>
+    <tr><td>Elle refuse de répondre</td><td>Demande ambiguë, ou sujet que l'outil ne traite pas</td><td>Explique ton but et reformule. Si elle refuse encore, cherche ailleurs</td></tr>
+  </tbody>
+</table>
+
+<h2 id="memo"><small>À garder</small>La fiche mémo</h2>
+<table>
+  <thead><tr><th>Moment</th><th>Ce que tu fais</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Avant d'écrire</strong></td><td>Rappelle-toi qu'elle prédit du texte : elle ne sait rien de toi et ne voit pas le monde.</td></tr>
+    <tr><td><strong>Ta demande</strong></td><td>Contexte (qui, pour qui, pourquoi). Tâche (un verbe, une limite). Exemple (ce que tu veux, ce que tu ne veux pas). Format (longueur, forme, ton).</td></tr>
+    <tr><td><strong>Après la première réponse</strong></td><td>Nomme le défaut. Demande trois versions. Fais-lui critiquer sa réponse. Fais-toi poser des questions.</td></tr>
+    <tr><td><strong>Si ça tourne en rond</strong></td><td>Conversation neuve, demande réécrite.</td></tr>
+    <tr><td><strong>Avant d'utiliser la réponse</strong></td><td>Repère les noms, dates, chiffres, citations. Vérifie-les ailleurs. Ouvre les sources.</td></tr>
+    <tr><td><strong>Jamais sans un humain</strong></td><td>Santé, droit, argent, et tout ce qui engage quelqu'un d'autre que toi.</td></tr>
+    <tr><td><strong>Jamais dans un outil en ligne</strong></td><td>Mots de passe, documents confidentiels, données personnelles des autres.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="suite"><small>Et après</small>Ce que tu peux faire ensuite</h2>
+<ul>
+  <li><strong>Garder tes meilleures demandes.</strong> Ouvre un fichier texte et colle-y celles qui ont bien marché. Dans un mois, tu auras ta propre boîte à outils.</li>
+  <li><strong>Faire tourner un modèle chez toi.</strong> Gratuit, hors ligne, et rien ne quitte ta machine : c'est le tutoriel <a href="ia-en-local.html">Faire tourner une IA sur ton PC</a>.</li>
+  <li><strong>Lui faire écrire du code.</strong> Les quatre ingrédients s'appliquent tels quels, avec une étape de test en plus : c'est le tutoriel <a href="python-avec-ia.html">Python en duo avec l'IA</a>.</li>
+</ul>
+
+<div class="box help"><strong>Bloqué, ou envie de montrer ce que tu as fait ?</strong> Écris-nous, on répond à tout le monde. <a class="btn k sm" href="../index.html#contact">Nous écrire <span class="ar">&rarr;</span></a></div>
+<p class="end">Fiche rédigée par l'association Axone, publiée sous licence CC BY-SA 4.0 : tu peux la partager et l'adapter en citant la source et en conservant la même licence. Contact : contact@axone-asso.fr</p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>Axone, association loi 1901 à but non lucratif. Contenus sous licence CC BY-SA 4.0.</span>
+      <span><a href="../index.html#tutos">Tutoriels</a><a href="../index.html#adherer">Adhérer</a><a href="../index.html#contact">Contact</a></span>
+    </div>
+    <div class="mark" aria-hidden="true">Axone</div>
+  </div>
+</footer>
+
+<script>
+{
+document.querySelectorAll('.code button').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copié'; }
+  catch { b.textContent = 'Sélectionne le code'; }
+  setTimeout(() => b.textContent = 'Copier', 1800);
+});
+}
+</script>
+</body>
+</html>

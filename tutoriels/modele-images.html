@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entraîner ton premier modèle d'images | Axone</title>
+<meta name="description" content="Tutoriel complet : constituer un jeu de photos, entraîner un modèle de reconnaissance d'images avec Teachable Machine, mesurer ses erreurs sur des images jamais vues et comprendre pourquoi il se trompe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tuto.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../index.html" aria-label="Axone, accueil">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="7" y1="19" x2="19" y2="7" stroke="#fff" stroke-width="2"/><circle cx="7" cy="19" r="4.5" fill="#ff4f00"/><circle cx="19" cy="7" r="3.5" fill="#0e0e10" stroke="#fff" stroke-width="2"/></svg>
+    Axone
+  </a>
+  <nav><a href="../index.html#tutos">Tous les tutoriels</a><a href="../index.html#contact">Contact</a></nav>
+  <a class="btn a sm" href="../fiches/modele-images.pdf" download>Fiche PDF &darr;</a>
+</header>
+
+<section class="top dark">
+  <div class="wrap">
+    <div class="brand print-only">Axone <span>Fiche tutoriel · IA</span></div>
+    <span class="eye">IA · Intermédiaire</span>
+    <h1>Entraîner ton premier modèle d'<i>images</i></h1>
+    <p class="lead">Apprendre à un modèle à distinguer deux objets avec tes propres photos, mesurer honnêtement ses erreurs, et comprendre d'où elles viennent.</p>
+    <ul class="meta">
+      <li>Durée<b>3 heures environ</b></li>
+      <li>Matériel<b>Un ordinateur avec webcam, ou une cinquantaine de photos</b></li>
+      <li>Prérequis<b>Aucun code. Savoir ranger des fichiers dans des dossiers</b></li>
+    </ul>
+    <div class="cta">
+      <a class="btn a dl" href="../fiches/modele-images.pdf" download>Télécharger la fiche PDF <span class="ar">&darr;</span></a>
+      <a class="btn o" href="../index.html#tutos">Retour au catalogue</a>
+    </div>
+  </div>
+</section>
+
+<div class="toc"><div class="wrap">
+  <a href="#avant">Avant de commencer</a><a href="#e1">1. Jeu de données</a><a href="#e2">2. Entraîner</a><a href="#e3">3. Évaluer</a><a href="#e4">4. Comprendre et améliorer</a><a href="#ia">La méthode</a><a href="#pannes">Dépannage</a><a href="#suite">Et après</a>
+</div></div>
+
+<article>
+<p class="intro">Entraîner un modèle d'images, aujourd'hui, prend deux minutes et ne demande aucune ligne de code. Ce qui prend du temps, et ce qui fait la différence entre un modèle qui marche et un modèle qui fait illusion, c'est tout le reste : choisir ses photos, et vérifier le résultat sans se raconter d'histoires.</p>
+<p>Dans ce tutoriel, tu apprends à un modèle à distinguer deux objets de ton choix. Tu mesures ensuite ses erreurs sur des images qu'il n'a jamais vues, tu cherches pourquoi il se trompe, et tu l'améliores. L'entraînement se fait avec <strong>Teachable Machine</strong>, un outil gratuit de Google qui tourne dans le navigateur, à l'adresse <code>teachablemachine.withgoogle.com</code>.</p>
+
+<div class="box"><strong>Quatre mots à connaître.</strong> Une <strong>classe</strong> est une catégorie que le modèle doit reconnaître. Le <strong>jeu de données</strong> est l'ensemble de tes photos, rangées par classe. L'<strong>entraînement</strong> est le moment où le modèle ajuste ses réglages à partir de ces photos. Le <strong>test</strong> consiste à lui montrer des photos nouvelles et à compter ses erreurs.</div>
+
+<h2 id="avant"><small>Avant de commencer · 10 minutes</small>Choisir ses deux classes</h2>
+<p>Prends deux objets que tu as sous la main en plusieurs exemplaires, ou que tu peux photographier facilement. Dans la suite, notre exemple est <strong>tasse</strong> contre <strong>verre</strong>. D'autres paires qui marchent bien : fourchette et cuillère, stylo et crayon, feuille d'arbre et fleur, pomme et orange.</p>
+<p>Évite pour une première fois les paires trop faciles (une banane et une voiture) : tu n'apprendrais rien. Évite aussi celles où toi-même tu hésites sur une photo.</p>
+<p>Deux façons de fournir les images, au choix :</p>
+<ul>
+  <li><strong>Avec la webcam</strong> : l'outil capture les images directement. C'est rapide, mais toutes les images se ressemblent si tu ne bouges pas.</li>
+  <li><strong>Avec des photos</strong> prises au téléphone puis copiées sur l'ordinateur. C'est plus long, mais tu contrôles mieux la variété. Une cinquantaine de photos suffit pour commencer.</li>
+</ul>
+<p>Ouvre le site dans un navigateur récent sur ordinateur. L'interface peut s'afficher en anglais, et ses libellés évoluent : on te donne ici les noms tels qu'on les connaît, avec leur rôle, pour que tu retrouves le bon bouton même s'il a changé.</p>
+
+<h2 id="e1"><small>Étape 1 · 50 minutes</small>Constituer un jeu de données propre</h2>
+<p>Un modèle n'apprend pas ce qu'est une tasse. Il apprend ce qui distingue tes photos de la classe « tasse » de tes photos de la classe « verre ». Si toutes tes tasses sont sur une nappe rouge et tous tes verres sur un plan de travail blanc, la différence la plus simple à apprendre, c'est la couleur du fond. Il l'apprendra, et il aura l'air de très bien marcher, jusqu'au jour où tu poses un verre sur la nappe.</p>
+<h3>Mettre les photos de test de côté, tout de suite</h3>
+<div class="box hot"><strong>La règle.</strong> Les photos de test sont mises de côté avant l'entraînement et ne servent jamais à entraîner. Un modèle évalué sur des images qu'il a déjà vues récite, il ne reconnaît pas. Son score ne t'apprend alors rien sur ce qu'il fera devant une image nouvelle.</div>
+<p>Crée sur ton ordinateur un dossier <code>projet-images</code> avec quatre sous-dossiers :</p>
+<div class="code short"><button type="button">Copier</button><pre>projet-images/
+  entrainement/
+    tasse/
+    verre/
+  test/
+    tasse/
+    verre/</pre></div>
+<table>
+  <thead><tr><th>Dossier</th><th>Combien par classe</th><th>À quoi il sert</th></tr></thead>
+  <tbody>
+    <tr><td><code>entrainement</code></td><td>20 photos au minimum, davantage si tu peux</td><td>Ce que le modèle voit pour apprendre</td></tr>
+    <tr><td><code>test</code></td><td>10 photos</td><td>Ce que tu lui montres ensuite pour le juger. Il ne les voit jamais avant</td></tr>
+  </tbody>
+</table>
+<p>Les photos de test doivent être de <em>vraies</em> nouvelles images : un autre moment, un autre endroit, si possible d'autres exemplaires de l'objet. Dix photos prises à la suite, au même endroit que celles d'entraînement, sont presque des copies et faussent le test.</p>
+<p>Si tu captures à la webcam, prends quand même tes photos de test à part, avec l'application appareil photo de ton ordinateur ou avec ton téléphone, et range-les dans le dossier <code>test</code>.</p>
+<h3>La variété, pour chaque classe</h3>
+<p>Fais varier tout ce qui ne doit pas compter, et fais-le varier de la même façon dans les deux classes.</p>
+<table>
+  <thead><tr><th>Ce qui doit varier</th><th>Comment</th><th>Le piège si tu l'oublies</th></tr></thead>
+  <tbody>
+    <tr><td>Le fond</td><td>Table, sol, étagère, mur clair, mur sombre, objet tenu en main</td><td>Le modèle apprend le fond au lieu de l'objet</td></tr>
+    <tr><td>La lumière</td><td>Jour près d'une fenêtre, lampe le soir, contre-jour léger</td><td>Il ne marche plus dès que l'éclairage change</td></tr>
+    <tr><td>L'angle et la distance</td><td>De face, de dessus, de trois quarts, de près, de loin</td><td>Il ne reconnaît l'objet que dans une seule position</td></tr>
+    <tr><td>L'objet lui-même</td><td>Plusieurs tasses et plusieurs verres différents, pas un seul exemplaire</td><td>Il reconnaît « ta tasse bleue », pas « une tasse »</td></tr>
+    <tr><td>L'équilibre</td><td>À peu près autant de photos dans chaque classe</td><td>Il penche vers la classe la plus fournie</td></tr>
+  </tbody>
+</table>
+<p>Le bon réflexe : chaque fois que tu photographies une tasse à un endroit, photographie aussi un verre au même endroit, sous la même lumière. Ainsi, le fond et la lumière ne peuvent pas servir d'indice.</p>
+<p>Avant de passer à la suite, relis tes dossiers. Supprime les photos floues, celles où l'objet est coupé, celles où les deux objets apparaissent ensemble.</p>
+
+<h2 id="e2"><small>Étape 2 · 25 minutes</small>Entraîner par transfert d'apprentissage</h2>
+<h3>L'idée</h3>
+<p>Apprendre à voir à partir de zéro demande des millions d'images et beaucoup de calcul. Ce n'est pas ce que tu vas faire. Teachable Machine part d'un modèle déjà entraîné sur une très grande quantité d'images variées. Ce modèle sait déjà repérer des bords, des textures, des formes, des reflets. On garde tout ce savoir tel quel, et on n'entraîne que la toute dernière partie : celle qui décide, à partir de ces formes, « tasse » ou « verre ».</p>
+<p>C'est le <strong>transfert d'apprentissage</strong>. Une comparaison : quelqu'un qui sait déjà dessiner apprend en une heure à reconnaître deux styles de peinture. Quelqu'un qui n'a jamais tenu un crayon n'y arriverait pas. C'est pour cela que quelques dizaines de photos et une minute de calcul suffisent.</p>
+<p>La conséquence à retenir : ton modèle est aussi bon que le savoir qu'il a hérité, et il ne voit du monde que ce que tes photos lui montrent.</p>
+<h3>Dans l'outil</h3>
+<ol>
+  <li>Sur la page d'accueil, lance un nouveau projet (bouton « Get Started ») et choisis un projet d'images (« Image Project »). Si l'outil propose plusieurs variantes, prends le modèle d'images standard.</li>
+  <li>Tu vois deux blocs, un par classe. Renomme-les <code>tasse</code> et <code>verre</code>.</li>
+  <li>Dans chaque bloc, ajoute tes images : soit par envoi de fichiers (« Upload »), en choisissant le contenu de ton dossier <code>entrainement/tasse</code> puis <code>entrainement/verre</code>, soit par la webcam (« Webcam »), en maintenant le bouton d'enregistrement pendant que tu fais tourner l'objet et que tu changes de fond.</li>
+  <li>Vérifie le compteur d'images de chaque classe : les deux nombres doivent être proches.</li>
+  <li>Lance l'entraînement (bouton « Train Model »). Garde l'onglet ouvert et au premier plan jusqu'à la fin : le calcul se fait dans ton navigateur.</li>
+</ol>
+<p>N'envoie <strong>aucune</strong> photo du dossier <code>test</code> à cette étape.</p>
+<div class="box"><strong>Les réglages avancés.</strong> L'outil propose un panneau de réglages (« Advanced ») avec notamment le nombre d'époques, c'est-à-dire le nombre de fois où le modèle repasse sur toutes tes photos. Laisse les valeurs par défaut pour ce premier essai. Tu y reviendras quand tu sauras mesurer si un changement améliore vraiment les choses.</div>
+<p>Quand l'entraînement est terminé, un panneau d'aperçu (« Preview ») s'active. Montre un objet à la webcam : une barre par classe indique un pourcentage. Ce pourcentage est la <strong>confiance</strong> du modèle, pas la probabilité qu'il ait raison. Un modèle peut être sûr de lui à 99 % et se tromper.</p>
+
+<h2 id="e3"><small>Étape 3 · 40 minutes</small>Évaluer sur des images jamais vues</h2>
+<p>Jouer avec la webcam donne une impression. Une impression n'est pas une mesure : on retient les fois où ça marche. On va donc compter.</p>
+<p>Dans le panneau d'aperçu, change la source d'entrée pour passer de la webcam à un fichier (« File »). Envoie une par une tes photos de test, et note pour chacune la classe qui obtient le plus haut pourcentage, et ce pourcentage.</p>
+<h3>Le tableau de résultats</h3>
+<table>
+  <thead><tr><th>N°</th><th>Photo de test « tasse » : réponse et confiance</th><th>Photo de test « verre » : réponse et confiance</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+    <tr><td>2</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+    <tr><td>3</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+    <tr><td>4</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+    <tr><td>5</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+    <tr><td>6</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+    <tr><td>7</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+    <tr><td>8</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+    <tr><td>9</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+    <tr><td>10</td><td>............... (..... %)</td><td>............... (..... %)</td></tr>
+  </tbody>
+</table>
+<h3>La matrice de confusion</h3>
+<p>Un seul chiffre (« il a bon à tant de pour cent ») cache l'essentiel : <em>dans quel sens</em> le modèle se trompe. La matrice de confusion le montre. C'est un tableau à deux lignes et deux colonnes. Chaque ligne correspond à ce que la photo montre vraiment, chaque colonne à ce que le modèle a répondu. Reporte tes comptes :</p>
+<table>
+  <thead><tr><th></th><th>Le modèle a dit « tasse »</th><th>Le modèle a dit « verre »</th><th class="num">Total</th></tr></thead>
+  <tbody>
+    <tr><td><strong>C'était une tasse</strong></td><td>....... (juste)</td><td>....... (erreur)</td><td class="num">10</td></tr>
+    <tr><td><strong>C'était un verre</strong></td><td>....... (erreur)</td><td>....... (juste)</td><td class="num">10</td></tr>
+  </tbody>
+</table>
+<p>Les deux cases « juste » forment la diagonale. Tout ce qui est hors de la diagonale est une erreur. La <strong>justesse</strong> (accuracy en anglais) est le nombre de réponses justes divisé par le nombre total de photos.</p>
+<p>Un exemple, avec des chiffres inventés pour montrer le calcul :</p>
+<table>
+  <thead><tr><th></th><th>A dit « tasse »</th><th>A dit « verre »</th><th class="num">Total</th></tr></thead>
+  <tbody>
+    <tr><td><strong>C'était une tasse</strong></td><td>9</td><td>1</td><td class="num">10</td></tr>
+    <tr><td><strong>C'était un verre</strong></td><td>4</td><td>6</td><td class="num">10</td></tr>
+  </tbody>
+</table>
+<p>Justesse : 9 + 6 = 15 réponses justes sur 20, soit 75 %. Mais la matrice en dit plus : les tasses sont presque toutes reconnues (9 sur 10), alors que 4 verres sur 10 sont pris pour des tasses. Ce modèle ne se trompe pas au hasard, il penche vers « tasse ». C'est cette information qui guide la suite.</p>
+<div class="box"><strong>Garde la tête froide sur les chiffres.</strong> Avec 20 photos de test, chaque photo pèse 5 points de justesse. Passer de 75 % à 80 %, c'est une seule photo de différence : cela peut être de la chance. Ne tire de conclusion que sur des écarts nets, et ajoute des photos de test si tu veux une mesure plus fine.</div>
+<p>L'outil affiche aussi ses propres mesures dans ses réglages avancés. Elles sont calculées sur une partie des images que tu lui as données pour l'entraînement, donc sur des images très proches de celles qu'il a apprises. Elles sont presque toujours plus flatteuses que ton test. C'est ton tableau qui compte.</p>
+
+<h2 id="e4"><small>Étape 4 · 55 minutes</small>Comprendre pourquoi il se trompe, et l'améliorer</h2>
+<p>Reprends chaque photo mal classée et regarde-la vraiment. Qu'a-t-elle de différent des photos d'entraînement de sa classe ? Qu'a-t-elle en commun avec celles de l'autre classe ? Les causes reviennent presque toujours aux mêmes.</p>
+<table>
+  <thead><tr><th>Ce que tu constates</th><th>Ce que le modèle a probablement appris</th><th>L'expérience pour le vérifier</th></tr></thead>
+  <tbody>
+    <tr><td>Les erreurs sont toutes sur le même fond</td><td>Le fond, pas l'objet</td><td>Montre-lui le fond seul, sans objet : s'il répond une classe avec une forte confiance, c'est confirmé</td></tr>
+    <tr><td>Il se trompe le soir, ou près de la fenêtre</td><td>Un type d'éclairage associé à une classe</td><td>Même objet, même endroit, allume puis éteins la lampe</td></tr>
+    <tr><td>Il ne reconnaît pas un exemplaire nouveau</td><td>Un objet précis (sa couleur, son motif) au lieu de la catégorie</td><td>Montre-lui un objet de l'autre classe de la même couleur</td></tr>
+    <tr><td>Il se trompe quand l'objet est petit ou de côté</td><td>Une seule position, toujours la même dans tes photos</td><td>Éloigne et tourne l'objet lentement, note où la réponse bascule</td></tr>
+    <tr><td>Il penche toujours vers la même classe</td><td>Une classe bien plus fournie ou plus variée que l'autre</td><td>Compare le nombre et la variété des photos des deux classes</td></tr>
+  </tbody>
+</table>
+<p>Ce que tu observes là porte un nom : un <strong>biais du jeu de données</strong>. Le modèle n'a pas de défaut de fabrication. Il a appris fidèlement une régularité qui était dans tes photos, et que tu n'avais pas remarquée. C'est le même mécanisme, à grande échelle, qui fait qu'un système de reconnaissance fonctionne moins bien pour les situations ou les personnes peu présentes dans ses données d'entraînement.</p>
+<h3>Améliorer, une chose à la fois</h3>
+<ol>
+  <li><strong>Écris ton hypothèse</strong> en une phrase. Par exemple : « Il prend les verres pour des tasses quand ils sont sur la table en bois, parce que presque toutes mes tasses y étaient. »</li>
+  <li><strong>Corrige les données, pas les réglages.</strong> Ajoute au dossier d'entraînement les photos qui manquent : ici, des verres sur la table en bois, et des tasses ailleurs. Dix à quinze photos bien choisies valent mieux que cent photos semblables.</li>
+  <li><strong>Réentraîne</strong> avec le jeu complété.</li>
+  <li><strong>Repasse exactement le même jeu de test</strong> et remplis une nouvelle matrice. C'est parce que le test n'a pas changé que tu peux comparer.</li>
+  <li><strong>Compare les deux matrices.</strong> Les erreurs visées ont-elles diminué ? D'autres sont-elles apparues ?</li>
+</ol>
+<table>
+  <thead><tr><th>Essai</th><th>Ce que j'ai changé</th><th class="num">Justes / 20</th><th>Erreurs restantes</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Premier entraînement</td><td class="num">..... / 20</td><td>.........................</td></tr>
+    <tr><td>2</td><td>.........................</td><td class="num">..... / 20</td><td>.........................</td></tr>
+    <tr><td>3</td><td>.........................</td><td class="num">..... / 20</td><td>.........................</td></tr>
+  </tbody>
+</table>
+<div class="box"><strong>Deux pièges.</strong> Ne déplace jamais une photo de test vers l'entraînement pour « corriger » une erreur : le score monterait sans que le modèle soit meilleur. Et si tu fais beaucoup d'essais en regardant toujours le même test, tu finis par adapter ton modèle à ces vingt photos. Pour un verdict final, prends dix nouvelles photos par classe, que tu n'as jamais utilisées, et mesure une dernière fois.</div>
+<p>Une amélioration qui marche souvent : ajouter une troisième classe « rien », avec des photos de tes fonds sans objet. Le modèle n'est plus obligé de répondre « tasse » ou « verre » devant une table vide.</p>
+
+<h2 id="ia"><small>La méthode</small>Se faire aider par une IA pour analyser</h2>
+<p>Il n'y a pas de code dans ce tutoriel, mais un assistant IA reste utile pour réfléchir, à condition de garder les quatre temps de la méthode : <strong>Décrire, Générer, Comprendre, Tester</strong>.</p>
+<ul>
+  <li><strong>Décrire.</strong> Donne tes classes, le nombre de photos, la façon dont tu les as prises, et ta matrice de confusion telle quelle.</li>
+  <li><strong>Générer.</strong> Demande des hypothèses et des expériences, pas un verdict. L'IA n'a pas vu tes photos.</li>
+  <li><strong>Comprendre.</strong> Redis l'explication avec tes mots. Si tu ne peux pas, redemande plus simplement.</li>
+  <li><strong>Tester.</strong> Une hypothèse n'est vraie qu'après l'expérience. Refais ton test et compare les matrices.</li>
+</ul>
+<div class="ask"><b>La demande</b>J'ai entraîné un modèle d'images à deux classes, tasse et verre, avec 25 photos par classe prises dans ma cuisine. Sur 20 photos de test jamais vues : 9 tasses sur 10 reconnues, mais 4 verres sur 10 classés « tasse ». Les verres mal classés sont tous posés sur la table en bois. Propose trois hypothèses pour expliquer ces erreurs. Pour chacune, donne une expérience simple qui la confirme ou l'écarte, et les photos à ajouter si elle est confirmée.</div>
+<div class="ask"><b>Pour comprendre, à demander ensuite</b>Explique-moi le transfert d'apprentissage comme à quelqu'un qui n'a jamais fait de maths, en cinq phrases. Puis pose-moi trois questions, une par une, pour vérifier que j'ai compris, et corrige mes réponses.</div>
+<p>Remplace les chiffres de la première demande par les tiens. Si l'assistant t'annonce un résultat chiffré (« tu gagneras tant de points »), ne le crois pas : personne ne peut le savoir avant d'avoir refait le test.</p>
+
+<h2 id="pannes"><small>Dépannage</small>Quand ça ne marche pas</h2>
+<table>
+  <thead><tr><th>Ce que tu observes</th><th>La cause probable</th><th>Quoi faire</th></tr></thead>
+  <tbody>
+    <tr><td>La webcam ne s'affiche pas</td><td>Le navigateur n'a pas l'autorisation d'utiliser la caméra, ou une autre application l'occupe</td><td>Autorise la caméra pour ce site dans les réglages du navigateur, ferme les autres applications de visio</td></tr>
+    <tr><td>L'entraînement reste bloqué ou très lent</td><td>Onglet passé en arrière-plan, ou trop d'images pour ta machine</td><td>Garde l'onglet au premier plan, ferme les autres, réduis le nombre d'images</td></tr>
+    <tr><td>Parfait à la webcam, mauvais sur les photos de test</td><td>Les images d'entraînement se ressemblent toutes (même fond, même lumière)</td><td>Reprends l'étape 1 : varie les fonds, la lumière, les exemplaires</td></tr>
+    <tr><td>Il répond toujours la même classe</td><td>Classes très déséquilibrées, ou photos rangées dans la mauvaise classe</td><td>Vérifie le compteur et le contenu de chaque classe</td></tr>
+    <tr><td>La confiance est toujours à 100 %, même devant un mur vide</td><td>Le modèle doit choisir entre tes classes, il n'a pas de réponse « ni l'un ni l'autre »</td><td>Ajoute une classe « rien » avec des photos de fonds sans objet</td></tr>
+    <tr><td>Le score du test baisse après avoir ajouté des photos</td><td>Photos ajoutées dans une seule classe, ou étiquetées par erreur</td><td>Vérifie les ajouts, garde l'équilibre, change une seule chose par essai</td></tr>
+    <tr><td>Tu as fermé l'onglet et tout a disparu</td><td>Le projet n'était pas enregistré</td><td>Utilise le menu de l'outil pour enregistrer ou télécharger le projet. Tes dossiers de photos, eux, sont toujours sur ton ordinateur</td></tr>
+  </tbody>
+</table>
+
+<h2 id="suite"><small>Et après</small>Sortir le modèle du navigateur</h2>
+<p>Ton modèle n'est pas prisonnier du site. L'outil propose un bouton d'export (« Export Model ») qui permet de le télécharger sous plusieurs formats : pour une page web, pour un programme Python, ou pour de petits appareils. Avec l'export, tu obtiens le fichier du modèle et un fichier texte qui liste tes classes.</p>
+<ul>
+  <li><strong>L'utiliser en Python.</strong> L'export pour Python s'appuie sur la bibliothèque TensorFlow, qu'il faut installer, et l'outil affiche un exemple de code à copier. Cet exemple dépend des versions de Python et de TensorFlow : nous ne le reproduisons pas ici. Pars de celui que le site te donne, vérifie les versions demandées, et fais-le relire et expliquer ligne par ligne par un assistant IA avant de le lancer.</li>
+  <li><strong>Le brancher sur une webcam en direct.</strong> Lire le flux vidéo en Python et afficher la classe reconnue, c'est le sujet du tutoriel <a href="detection-webcam.html">Reconnaître des objets à la webcam</a>.</li>
+  <li><strong>Passer à trois ou quatre classes.</strong> La matrice de confusion grandit (trois lignes, trois colonnes), le principe reste le même : la diagonale est juste, le reste montre qui est confondu avec qui.</li>
+  <li><strong>Automatiser l'évaluation.</strong> Compter à la main vingt photos, ça va. Deux cents, non. Une fois le modèle en Python, un script peut parcourir ton dossier <code>test</code> et remplir la matrice à ta place.</li>
+</ul>
+
+<div class="box help"><strong>Bloqué, ou envie de montrer ce que tu as fait ?</strong> Écris-nous, on répond à tout le monde. <a class="btn k sm" href="../index.html#contact">Nous écrire <span class="ar">&rarr;</span></a></div>
+<p class="end">Fiche rédigée par l'association Axone, publiée sous licence CC BY-SA 4.0 : tu peux la partager et l'adapter en citant la source et en conservant la même licence. Contact : contact@axone-asso.fr</p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>Axone, association loi 1901 à but non lucratif. Contenus sous licence CC BY-SA 4.0.</span>
+      <span><a href="../index.html#tutos">Tutoriels</a><a href="../index.html#adherer">Adhérer</a><a href="../index.html#contact">Contact</a></span>
+    </div>
+    <div class="mark" aria-hidden="true">Axone</div>
+  </div>
+</footer>
+
+<script>
+{
+document.querySelectorAll('.code button').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copié'; }
+  catch { b.textContent = 'Sélectionne le code'; }
+  setTimeout(() => b.textContent = 'Copier', 1800);
+});
+}
+</script>
+</body>
+</html>

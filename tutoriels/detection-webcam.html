@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconnaître des objets à la webcam | Axone</title>
+<meta name="description" content="Tutoriel complet : lire sa webcam avec OpenCV en Python, détecter des objets avec un modèle pré-entraîné, filtrer les résultats et mesurer les erreurs du modèle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tuto.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../index.html" aria-label="Axone, accueil">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="7" y1="19" x2="19" y2="7" stroke="#fff" stroke-width="2"/><circle cx="7" cy="19" r="4.5" fill="#ff4f00"/><circle cx="19" cy="7" r="3.5" fill="#0e0e10" stroke="#fff" stroke-width="2"/></svg>
+    Axone
+  </a>
+  <nav><a href="../index.html#tutos">Tous les tutoriels</a><a href="../index.html#contact">Contact</a></nav>
+  <a class="btn a sm" href="../fiches/detection-webcam.pdf" download>Fiche PDF &darr;</a>
+</header>
+
+<section class="top dark">
+  <div class="wrap">
+    <div class="brand print-only">Axone <span>Fiche tutoriel · IA</span></div>
+    <span class="eye">IA · Intermédiaire</span>
+    <h1>Reconnaître des objets à la <i>webcam</i></h1>
+    <p class="lead">Lire l'image de ta webcam en Python, y faire tourner un modèle de détection, n'afficher que ce qui t'intéresse, puis mesurer honnêtement où il se trompe.</p>
+    <ul class="meta">
+      <li>Durée<b>3 heures environ</b></li>
+      <li>Budget matériel<b>0 €, si tu as un ordinateur avec webcam</b></li>
+      <li>Prérequis<b>Python 3 installé, savoir ouvrir un terminal</b></li>
+    </ul>
+    <div class="cta">
+      <a class="btn a dl" href="../fiches/detection-webcam.pdf" download>Télécharger la fiche PDF <span class="ar">&darr;</span></a>
+      <a class="btn o" href="../index.html#tutos">Retour au catalogue</a>
+    </div>
+  </div>
+</section>
+
+<div class="toc"><div class="wrap">
+  <a href="#materiel">Matériel</a><a href="#e1">1. Installer</a><a href="#e2">2. Lire la webcam</a><a href="#e3">3. Détecter</a><a href="#e4">4. Filtrer</a><a href="#e5">5. Mesurer</a><a href="#ia">Méthode</a><a href="#pannes">Dépannage</a><a href="#suite">Et après</a>
+</div></div>
+
+<article>
+<p class="intro">Montrer une tasse à sa webcam et voir l'ordinateur l'entourer d'un rectangle marqué « cup » : il y a quelques années, c'était un sujet de laboratoire. Aujourd'hui, cela tient en trente lignes de Python, avec un modèle gratuit qui tourne sur un ordinateur ordinaire.</p>
+<p>À la fin de ce tutoriel, ton programme repère en direct les objets que tu as choisis. Surtout, tu sais ce que le modèle voit vraiment, ce qu'il ne peut pas voir, et tu as mesuré ses erreurs chez toi, avec ta lumière et ta webcam. C'est cette dernière partie qui fait la différence entre une démonstration et un outil sur lequel on peut compter.</p>
+
+<div class="box"><strong>Les deux outils.</strong> <strong>OpenCV</strong> est une bibliothèque de traitement d'image : elle lit la webcam, affiche les images et dessine dessus. <strong>Ultralytics</strong> est un paquet Python qui fournit des modèles de détection de la famille YOLO, déjà entraînés. On utilise le plus petit, dit « nano », assez léger pour tourner sans carte graphique.</div>
+
+<h2 id="materiel"><small>Avant de commencer</small>Le matériel et les logiciels</h2>
+<p>L'association ne fournit pas de matériel. Ici, tu as sans doute déjà tout. Les prix sont des ordres de grandeur.</p>
+<table>
+  <thead><tr><th>Élément</th><th>À quoi ça sert</th><th class="num">Prix</th></tr></thead>
+  <tbody>
+    <tr><td>Un ordinateur (Windows, macOS ou Linux)</td><td>Il fait tout le calcul. Prévois plusieurs gigaoctets d'espace disque libre pour l'installation.</td><td class="num">déjà là</td></tr>
+    <tr><td>Une webcam, intégrée ou USB</td><td>La source d'images. Celle d'un ordinateur portable convient très bien.</td><td class="num">déjà là</td></tr>
+    <tr><td>Python 3</td><td>Le langage. Gratuit, sur python.org.</td><td class="num">0 €</td></tr>
+    <tr><td>Les paquets <code>opencv-python</code> et <code>ultralytics</code></td><td>Gratuits, installés à l'étape 1. Une connexion internet est nécessaire pour l'installation et le premier lancement.</td><td class="num">0 €</td></tr>
+  </tbody>
+  <tfoot><tr><td colspan="2">Total</td><td class="num">0 €</td></tr></tfoot>
+</table>
+<p>Si ton ordinateur n'a pas de webcam, une webcam USB d'entrée de gamme suffit : compte une vingtaine d'euros. Il te faut aussi un éditeur de texte pour écrire les programmes : IDLE, fourni avec Python, ou tout autre éditeur de code gratuit.</p>
+<div class="box"><strong>La licence, en une phrase.</strong> Le paquet <code>ultralytics</code> et ses modèles sont publiés sous licence AGPL-3.0 : tu peux les utiliser librement pour apprendre et expérimenter, mais lis cette licence avant de distribuer un logiciel ou un service qui s'appuie dessus.</div>
+
+<h2 id="e1"><small>Étape 1 · 30 minutes</small>Créer un environnement virtuel et installer</h2>
+<p>Un <strong>environnement virtuel</strong> est un dossier qui contient sa propre copie de Python et ses propres paquets. Ce que tu installes dedans ne touche pas au reste de ton ordinateur, et tu peux tout supprimer en effaçant le dossier. C'est une habitude à prendre pour chaque projet.</p>
+<p>Ouvre un terminal (PowerShell sous Windows, Terminal sous macOS et Linux) et tape ces commandes, une par une :</p>
+<div class="code short"><button type="button">Copier</button><pre>mkdir detection-webcam
+cd detection-webcam
+python -m venv .venv</pre></div>
+<p>Sous macOS et Linux, la commande s'appelle souvent <code>python3</code> au lieu de <code>python</code>. La dernière ligne crée l'environnement dans un sous-dossier <code>.venv</code>. Il faut maintenant l'<strong>activer</strong>, et la commande dépend de ton système :</p>
+<table>
+  <thead><tr><th>Système</th><th>Commande d'activation</th></tr></thead>
+  <tbody>
+    <tr><td>Windows, PowerShell</td><td><code>.venv\Scripts\Activate.ps1</code></td></tr>
+    <tr><td>Windows, invite de commandes (cmd)</td><td><code>.venv\Scripts\activate.bat</code></td></tr>
+    <tr><td>macOS et Linux</td><td><code>source .venv/bin/activate</code></td></tr>
+  </tbody>
+</table>
+<p>Quand l'environnement est actif, <code>(.venv)</code> apparaît au début de la ligne du terminal. <strong>Tu devras le réactiver chaque fois que tu ouvres un nouveau terminal</strong> pour travailler sur ce projet. Installe ensuite les deux paquets :</p>
+<div class="code short"><button type="button">Copier</button><pre>python -m pip install opencv-python ultralytics</pre></div>
+<p>L'installation est longue et volumineuse : <code>ultralytics</code> installe avec lui PyTorch, la bibliothèque de calcul qui fait tourner le modèle. Laisse faire. Vérifie ensuite que tout est en place :</p>
+<div class="code short"><button type="button">Copier</button><pre>python -c "import cv2, ultralytics; print(cv2.__version__, ultralytics.__version__)"</pre></div>
+<p>Deux numéros de version s'affichent. Si tu obtiens une erreur à la place, va voir le tableau de dépannage en fin de fiche.</p>
+
+<h2 id="e2"><small>Étape 2 · 30 minutes</small>Lire le flux vidéo et l'afficher</h2>
+<p>Avant de détecter quoi que ce soit, on vérifie qu'on sait lire la webcam. Une vidéo n'est qu'une suite d'images : le programme en demande une, l'affiche, demande la suivante, et ainsi de suite. Crée un fichier <code>voir.py</code> dans ton dossier <code>detection-webcam</code> :</p>
+<div class="code short"><button type="button">Copier</button><pre>import cv2
+
+camera = cv2.VideoCapture(0)          # 0 : la première webcam de l'ordinateur
+if not camera.isOpened():
+    raise SystemExit("Impossible d'ouvrir la webcam.")
+
+while True:
+    ok, image = camera.read()         # demande une image
+    if not ok:
+        break
+    cv2.imshow("Webcam", image)       # l'affiche dans une fenêtre
+    if cv2.waitKey(1) &amp; 0xFF == ord("q"):   # touche q : quitter
+        break
+
+camera.release()
+cv2.destroyAllWindows()</pre></div>
+<p>Lance-le depuis le terminal, environnement activé :</p>
+<div class="code short"><button type="button">Copier</button><pre>python voir.py</pre></div>
+<p>Une fenêtre s'ouvre et montre ta webcam en direct. Au premier lancement, ton système peut te demander d'autoriser l'accès à la caméra : accepte. Pour quitter, clique dans la fenêtre vidéo puis appuie sur la touche <strong>q</strong>.</p>
+<h3>Ce qu'il faut comprendre</h3>
+<ul>
+  <li><strong><code>cv2.VideoCapture(0)</code></strong> ouvre une caméra. Le nombre est son numéro : 0 pour la première, 1 pour la deuxième si tu as branché une webcam USB en plus de celle de l'écran.</li>
+  <li><strong><code>camera.read()</code></strong> renvoie deux choses : <code>ok</code>, qui dit si la lecture a réussi, et <code>image</code>, l'image elle-même.</li>
+  <li><strong>Une image est un tableau de nombres.</strong> Tape <code>print(image.shape)</code> juste après la lecture pour le voir : tu obtiens par exemple <code>(480, 640, 3)</code>, soit 480 lignes, 640 colonnes, et 3 valeurs par pixel pour le bleu, le vert et le rouge. OpenCV range les couleurs dans cet ordre, bleu d'abord.</li>
+  <li><strong><code>cv2.waitKey(1)</code></strong> attend une touche pendant 1 milliseconde. Cette ligne est obligatoire : c'est aussi elle qui laisse à la fenêtre le temps de se rafraîchir. Sans elle, la fenêtre reste grise.</li>
+  <li><strong><code>camera.release()</code></strong> rend la webcam au système. Sans cette ligne, elle peut rester bloquée pour les autres logiciels.</li>
+</ul>
+
+<h2 id="e3"><small>Étape 3 · 45 minutes</small>Lancer le modèle et dessiner les boîtes</h2>
+<p>Un modèle de détection prend une image en entrée et renvoie une liste de détections. Chaque détection contient trois informations. Retiens ces trois mots, ils reviennent partout.</p>
+
+<figure>
+<svg viewBox="0 0 720 290" font-family="Geist, sans-serif" font-size="13" role="img" aria-label="Schéma d'une détection : une boîte rectangulaire autour d'une tasse, définie par deux coins, avec une étiquette donnant la classe et le score">
+  <rect x="120" y="36" width="480" height="230" rx="10" fill="#f1f0ec" stroke="#0b0b0c" stroke-width="1.5"/>
+  <g fill="#fff" stroke="#0b0b0c" stroke-width="1.5">
+    <path d="M392 140c34 0 34 50 0 50" fill="none"/>
+    <rect x="322" y="120" width="70" height="92" rx="8"/>
+  </g>
+  <rect x="300" y="100" width="135" height="130" fill="none" stroke="#ff4f00" stroke-width="2"/>
+  <rect x="299" y="78" width="92" height="22" fill="#ff4f00"/>
+  <g fill="#ff4f00"><circle cx="300" cy="100" r="4"/><circle cx="435" cy="230" r="4"/></g>
+  <g fill="#0b0b0c">
+    <text x="610" y="158" font-weight="600">L'image</text>
+    <text x="20" y="100" font-weight="600">La boîte</text>
+  </g>
+  <g font-family="Geist Mono, monospace" font-size="11.5">
+    <text x="307" y="94" fill="#fff">cup 0.87</text>
+    <g fill="#6c6c72">
+      <text x="120" y="26">(0, 0)</text>
+      <text x="292" y="118" text-anchor="end">(x1, y1)</text><text x="443" y="246">(x2, y2)</text>
+      <text x="322" y="68" text-anchor="end">classe</text><text x="340" y="68">score</text>
+      <text x="20" y="118">2 coins,</text><text x="20" y="134">en pixels</text>
+      <text x="610" y="176">de la webcam</text>
+    </g>
+  </g>
+</svg>
+<figcaption>Une détection : la boîte orange, définie par son coin haut gauche (x1, y1) et son coin bas droit (x2, y2), et son étiquette, la classe suivie du score. Le point (0, 0) est en haut à gauche de l'image : x augmente vers la droite, y vers le bas.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>La boîte.</strong> Le rectangle qui entoure l'objet. Quatre nombres, en pixels : les coordonnées de deux coins opposés.</li>
+  <li><strong>La classe.</strong> La catégorie que le modèle attribue à l'objet, choisie dans une <strong>liste fixe</strong>. Le modèle de ce tutoriel a été entraîné sur le jeu d'images COCO et connaît 80 catégories d'objets courants, nommées en anglais : <code>person</code>, <code>cup</code>, <code>bottle</code>, <code>chair</code>, <code>book</code>, <code>cell phone</code>, <code>cat</code>, <code>dog</code>, <code>banana</code> et d'autres.</li>
+  <li><strong>Le score de confiance.</strong> Un nombre entre 0 et 1. Plus il est haut, plus le modèle est sûr de sa détection. Ce n'est pas une garantie : un modèle peut se tromper avec un score de 0,9.</li>
+</ul>
+<div class="box"><strong>Le modèle ne connaît que ses catégories.</strong> Il ne « comprend » pas l'image. Il a appris, sur un très grand nombre d'images annotées à la main, à reconnaître 80 types d'objets, et rien d'autre. Montre-lui une carte Arduino ou un tournevis : il ne dira jamais « Arduino » ni « tournevis », ces mots ne sont pas dans sa liste. Au mieux il ne dessinera rien, au pire il collera sur l'objet le nom de la catégorie connue qui lui ressemble le plus.</div>
+<h3>La demande à l'IA</h3>
+<p>On part du script de l'étape 2, qui marche, et on demande l'ajout. Remarque ce que la demande contient : les paquets installés, le point de départ, et l'exigence de dessiner soi-même, pour comprendre ce que renvoie le modèle.</p>
+<div class="ask"><b>La demande</b>J'ai un script Python qui lit ma webcam avec OpenCV et affiche chaque image avec cv2.imshow, touche q pour quitter. J'ai installé les paquets opencv-python et ultralytics. Ajoute la détection d'objets avec le modèle YOLO nano pré-entraîné d'ultralytics, sur chaque image. Je veux dessiner les boîtes moi-même avec cv2.rectangle et cv2.putText, avec le nom de la classe et le score, sans utiliser la fonction d'affichage toute faite. Explique-moi ensuite ce que contient l'objet renvoyé par le modèle.</div>
+<p>Voici le programme obtenu, relu et corrigé. Enregistre-le sous le nom <code>detecter.py</code> :</p>
+<div class="code"><button type="button">Copier</button><pre>import cv2
+from ultralytics import YOLO
+
+modele = YOLO("yolo11n.pt")           # modèle nano, téléchargé au premier lancement
+
+camera = cv2.VideoCapture(0)
+if not camera.isOpened():
+    raise SystemExit("Impossible d'ouvrir la webcam.")
+
+while True:
+    ok, image = camera.read()
+    if not ok:
+        break
+
+    resultat = modele(image, verbose=False)[0]    # une image en entrée, donc un seul résultat
+
+    for boite in resultat.boxes:                  # une boîte par objet détecté
+        x1, y1, x2, y2 = map(int, boite.xyxy[0].tolist())   # les deux coins, en pixels
+        nom = modele.names[int(boite.cls[0])]     # la classe : numéro converti en nom
+        score = float(boite.conf[0])              # le score de confiance, de 0 à 1
+
+        cv2.rectangle(image, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        cv2.putText(image, f"{nom} {score:.2f}", (x1, max(y1 - 8, 20)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+
+    cv2.imshow("Detection", image)
+    if cv2.waitKey(1) &amp; 0xFF == ord("q"):
+        break
+
+camera.release()
+cv2.destroyAllWindows()</pre></div>
+<p>Lance <code>python detecter.py</code>. Au premier lancement, le fichier du modèle, <code>yolo11n.pt</code>, est téléchargé automatiquement : il pèse quelques mégaoctets. Ensuite la fenêtre s'ouvre, et des rectangles verts apparaissent autour de toi et des objets que le modèle reconnaît. Présente-lui une tasse, un téléphone, un livre.</p>
+<p>Le nom du fichier du modèle change avec les générations de YOLO. Si celui-ci n'est plus proposé, la documentation officielle, docs.ultralytics.com, donne les noms à jour : prends la variante « n », pour nano.</p>
+<h3>Ce qu'il faut comprendre</h3>
+<ul>
+  <li><strong><code>YOLO("yolo11n.pt")</code></strong> charge le modèle une seule fois, avant la boucle. Le charger à chaque image rendrait le programme inutilisable.</li>
+  <li><strong><code>modele(image, verbose=False)</code></strong> lance la détection. Le résultat est une liste, avec un élément par image fournie : on prend le premier avec <code>[0]</code>. <code>verbose=False</code> évite d'écrire une ligne dans le terminal à chaque image.</li>
+  <li><strong><code>boite.xyxy[0]</code></strong> contient les quatre coordonnées, sous forme de nombres à virgule. On les convertit en entiers, car un pixel n'a pas de virgule.</li>
+  <li><strong><code>boite.cls[0]</code></strong> est le <strong>numéro</strong> de la classe. Le dictionnaire <code>modele.names</code> donne le nom correspondant.</li>
+  <li><strong><code>(0, 255, 0)</code></strong> est la couleur du trait : bleu 0, vert 255, rouge 0. Toujours dans l'ordre d'OpenCV.</li>
+  <li><strong><code>max(y1 - 8, 20)</code></strong> place le texte juste au-dessus de la boîte, sans le laisser sortir de l'image quand la boîte touche le bord haut.</li>
+</ul>
+<p>Si l'image est saccadée, c'est normal : le modèle analyse chaque image, et sans carte graphique ce calcul prend du temps. Le tableau de dépannage donne un réglage pour accélérer.</p>
+<div class="box"><strong>Qui est filmé ?</strong> Le modèle tourne sur ton ordinateur, pas sur un serveur. Ce script n'enregistre aucune image. Si tu le modifies pour en enregistrer, ou si d'autres personnes passent dans le champ, préviens-les et demande-leur leur accord.</div>
+
+<h2 id="e4"><small>Étape 4 · 30 minutes</small>Filtrer par type d'objet et par confiance</h2>
+<p>Pour l'instant, le programme affiche tout ce que le modèle croit voir. Un vrai projet ne s'intéresse qu'à quelques objets, et veut ignorer les détections douteuses. On ajoute donc deux réglages.</p>
+<h3>Connaître les noms exacts</h3>
+<p>Le filtre par type se fait sur le nom de la classe, et ce nom doit être écrit exactement comme le modèle le connaît. Affiche la liste complète avec ce petit script, à enregistrer sous <code>classes.py</code> :</p>
+<div class="code short"><button type="button">Copier</button><pre>from ultralytics import YOLO
+
+modele = YOLO("yolo11n.pt")
+for numero, nom in modele.names.items():
+    print(numero, nom)</pre></div>
+<p>Tu obtiens 80 lignes. Repère les objets que tu as sous la main, par exemple <code>cup</code> (tasse), <code>bottle</code> (bouteille) et <code>cell phone</code> (téléphone).</p>
+<h3>Le seuil de confiance</h3>
+<p>Le <strong>seuil</strong> est le score en dessous duquel on ignore une détection. Le modèle en applique déjà un : par défaut, il ne renvoie pas les détections dont le score est inférieur à 0,25. On peut déplacer ce seuil avec le paramètre <code>conf</code>.</p>
+<div class="ask"><b>La demande</b>Dans ce script de détection à la webcam avec ultralytics et OpenCV, je veux deux réglages en haut du fichier : un ensemble de noms de classes à garder (par exemple cup, bottle, cell phone) et un seuil de confiance minimal. N'affiche que les détections qui passent les deux filtres. Arrête le programme avec un message clair si un des noms n'existe pas dans le modèle. Affiche en haut de l'image le seuil et le nombre d'objets gardés. Explique-moi ensuite chaque modification.</div>
+<p>Voici le programme obtenu, relu et corrigé. Enregistre-le sous <code>filtrer.py</code> :</p>
+<div class="code"><button type="button">Copier</button><pre>import cv2
+from ultralytics import YOLO
+
+OBJETS = {"cup", "bottle", "cell phone"}   # les classes à garder, noms exacts en anglais
+SEUIL = 0.5                                # score minimal, entre 0 et 1
+
+modele = YOLO("yolo11n.pt")
+
+inconnus = OBJETS - set(modele.names.values())
+if inconnus:
+    raise SystemExit(f"Classes inconnues du modèle : {inconnus}")
+
+camera = cv2.VideoCapture(0)
+if not camera.isOpened():
+    raise SystemExit("Impossible d'ouvrir la webcam.")
+
+while True:
+    ok, image = camera.read()
+    if not ok:
+        break
+
+    # conf=SEUIL : le modèle ne renvoie que les détections dont le score atteint le seuil
+    resultat = modele(image, conf=SEUIL, verbose=False)[0]
+
+    nombre = 0
+    for boite in resultat.boxes:
+        nom = modele.names[int(boite.cls[0])]
+        if nom not in OBJETS:                     # pas dans ma liste : on passe à la suivante
+            continue
+        nombre += 1
+        x1, y1, x2, y2 = map(int, boite.xyxy[0].tolist())
+        score = float(boite.conf[0])
+        cv2.rectangle(image, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        cv2.putText(image, f"{nom} {score:.2f}", (x1, max(y1 - 8, 20)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+
+    cv2.putText(image, f"seuil {SEUIL}   objets {nombre}", (10, 25),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+
+    cv2.imshow("Detection", image)
+    if cv2.waitKey(1) &amp; 0xFF == ord("q"):
+        break
+
+camera.release()
+cv2.destroyAllWindows()</pre></div>
+<h3>Ce qu'il faut comprendre</h3>
+<ul>
+  <li><strong><code>OBJETS</code></strong> est un ensemble, entre accolades. Le test <code>nom not in OBJETS</code> écarte toutes les autres classes. Tu n'es plus encadré comme <code>person</code> à chaque image.</li>
+  <li><strong>Le contrôle des noms</strong>, juste après le chargement du modèle, t'évite une heure de recherche. Sans lui, une faute de frappe comme <code>"cellphone"</code> ne provoque aucune erreur : le programme tourne et n'affiche simplement jamais rien.</li>
+  <li><strong><code>conf=SEUIL</code></strong> confie le filtre de confiance au modèle. Monte le seuil, il reste moins de boîtes, mais plus sûres. Baisse-le, il en apparaît plus, y compris des fausses.</li>
+</ul>
+<h3>Essayer</h3>
+<p>Lance <code>python filtrer.py</code> avec un des objets de ta liste devant la webcam. Puis arrête, change <code>SEUIL</code>, relance. Essaie 0.9, puis 0.1. À 0.9, la boîte disparaît dès que l'objet est un peu de travers. À 0.1, des boîtes peuvent apparaître sur des choses qui n'ont rien à voir. Il n'existe pas de bon seuil dans l'absolu : c'est un compromis, et l'étape suivante t'apprend à le choisir avec des chiffres.</p>
+<div class="box"><strong>Un raccourci, pour plus tard.</strong> Le modèle sait aussi filtrer les classes lui-même, par leurs numéros, avec le paramètre <code>classes</code> : par exemple <code>modele(image, conf=SEUIL, classes=[39, 41])</code> pour <code>bottle</code> et <code>cup</code>. Vérifie les numéros avec <code>classes.py</code>. On a filtré par nom dans ce tutoriel parce que c'est plus lisible et que tu vois le mécanisme.</div>
+
+<h2 id="e5"><small>Étape 5 · 45 minutes</small>Mesurer ses erreurs</h2>
+<p>« Ça a l'air de marcher » n'est pas une mesure. Un modèle de détection fait deux sortes d'erreurs, et il faut les compter séparément.</p>
+<ul>
+  <li><strong>L'objet raté.</strong> L'objet est là, bien visible, et aucune boîte ne s'affiche.</li>
+  <li><strong>Le faux positif.</strong> Une boîte s'affiche là où il n'y a pas l'objet annoncé : sur autre chose, ou avec le mauvais nom.</li>
+</ul>
+<div class="box hot"><strong>La règle.</strong> Un score élevé n'est pas une preuve, et un modèle qui marche sur ton bureau ne marche pas forcément ailleurs. Avant de brancher une détection sur quoi que ce soit (un robot, un compteur, une alerte), mesure ses erreurs dans les conditions réelles d'utilisation : ta webcam, ta lumière, tes objets, ta distance.</div>
+<h3>Le protocole : 20 essais</h3>
+<p>Choisis <strong>un seul objet</strong> de la liste du modèle, par exemple une tasse. Dans <code>filtrer.py</code>, mets <code>OBJETS = {"cup"}</code> et <code>SEUIL = 0.5</code>. Tu vas faire 5 essais dans 4 conditions, soit 20 essais.</p>
+<ol>
+  <li><strong>Fixe les conditions avant de commencer</strong> et écris-les : « bonne lumière » (de jour ou plafonnier allumé), « faible lumière » (volets fermés, une seule lampe éloignée), « près » (50 cm de la webcam), « loin » (2 m).</li>
+  <li><strong>Un essai</strong> : pose l'objet dans le champ, retire ta main, compte deux secondes, et note ce que tu vois.</li>
+  <li><strong>Entre deux essais</strong>, change quelque chose : l'orientation de l'objet, sa place dans l'image, ce qu'il y a derrière. Cinq essais identiques ne t'apprennent rien.</li>
+  <li><strong>Décide la règle de notation à l'avance</strong> et tiens-t'y : la boîte doit rester affichée pendant les deux secondes. Une boîte qui clignote compte comme un raté.</li>
+</ol>
+<p>Note chaque essai avec une lettre : <strong>D</strong> si l'objet est détecté avec le bon nom, <strong>R</strong> s'il est raté. Dans la dernière colonne, compte les boîtes en trop : toute boîte « cup » apparue sur autre chose que ta tasse pendant les essais de la ligne.</p>
+<table>
+  <thead><tr><th>Conditions</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Détectés</th><th>Boîtes en trop</th></tr></thead>
+  <tbody>
+    <tr><td>Bonne lumière, près</td><td>...</td><td>...</td><td>...</td><td>...</td><td>...</td><td>... / 5</td><td>...</td></tr>
+    <tr><td>Bonne lumière, loin</td><td>...</td><td>...</td><td>...</td><td>...</td><td>...</td><td>... / 5</td><td>...</td></tr>
+    <tr><td>Faible lumière, près</td><td>...</td><td>...</td><td>...</td><td>...</td><td>...</td><td>... / 5</td><td>...</td></tr>
+    <tr><td>Faible lumière, loin</td><td>...</td><td>...</td><td>...</td><td>...</td><td>...</td><td>... / 5</td><td>...</td></tr>
+  </tbody>
+  <tfoot><tr><td colspan="6">Total</td><td>... / 20</td><td>...</td></tr></tfoot>
+</table>
+<p>Termine par un <strong>essai à vide</strong> : retire l'objet, et promène lentement la webcam (ou des objets variés devant elle) pendant une minute. Chaque boîte « cup » qui apparaît est un faux positif. Note sur quoi elle est apparue : un bol, un verre, un pot à crayons ? Les confusions d'un modèle sont rarement dues au hasard, elles portent sur des objets qui se ressemblent.</p>
+<h3>Lire tes résultats</h3>
+<ul>
+  <li><strong>Compare les lignes.</strong> L'écart entre « bonne lumière » et « faible lumière » te donne l'effet de la lumière. L'écart entre « près » et « loin », l'effet de la distance. De loin, l'objet occupe peu de pixels : c'est en général plus difficile pour le modèle, mais c'est à toi de le constater sur tes essais.</li>
+  <li><strong>Regarde les deux erreurs.</strong> Un modèle qui détecte 20 fois sur 20 mais qui voit aussi des tasses partout n'est pas un bon détecteur de tasses.</li>
+  <li><strong>Reste modeste sur les chiffres.</strong> Vingt essais donnent un ordre de grandeur, pas un pourcentage précis. « 17 sur 20 dans mon salon » est une information honnête. « Fiable à 85 % » ne l'est pas.</li>
+</ul>
+<h3>Choisir son seuil avec des chiffres</h3>
+<p>Refais le protocole complet avec deux autres seuils, et remplis ce tableau :</p>
+<table>
+  <thead><tr><th>Seuil</th><th>Détectés sur 20</th><th>Boîtes en trop pendant les essais</th><th>Faux positifs à vide, en une minute</th></tr></thead>
+  <tbody>
+    <tr><td>0.25</td><td>...</td><td>...</td><td>...</td></tr>
+    <tr><td>0.5</td><td>...</td><td>...</td><td>...</td></tr>
+    <tr><td>0.75</td><td>...</td><td>...</td><td>...</td></tr>
+  </tbody>
+</table>
+<p>Baisser le seuil ne peut qu'ajouter des boîtes : moins d'objets ratés, plus de faux positifs. Le monter fait l'inverse. Le bon seuil dépend de l'erreur qui te coûte le plus cher. Pour un bras qui trie des objets, saisir dans le vide est gênant : on préfère un seuil haut. Pour une alerte qui ne doit rien laisser passer, on préfère un seuil bas, et on accepte les fausses alertes.</p>
+
+<h2 id="ia"><small>La méthode</small>Décrire, Générer, Comprendre, Tester</h2>
+<p>C'est la méthode qu'on applique dans tous nos tutoriels dès qu'une IA écrit du code. Ici, la quatrième étape a pris la plus grande place, et ce n'est pas un hasard.</p>
+<ul>
+  <li><strong>Décrire.</strong> Ton point de départ (un script qui marche), les paquets installés, ce que tu veux voir à l'écran. Donne aussi ton système et ta version de Python si tu demandes de l'aide sur une erreur.</li>
+  <li><strong>Générer.</strong> Un ajout à la fois : d'abord la webcam, puis la détection, puis les filtres. Trois petites demandes valent mieux qu'une grosse.</li>
+  <li><strong>Comprendre.</strong> Tu dois pouvoir dire ce que contiennent <code>boite.xyxy</code>, <code>boite.cls</code> et <code>boite.conf</code>. Affiche-les avec <code>print</code> pour le vérifier, ne te contente pas de l'explication.</li>
+  <li><strong>Tester.</strong> Avec un protocole écrit à l'avance, comme à l'étape 5. Pas seulement « j'ai montré ma tasse et ça a marché ».</li>
+</ul>
+<div class="box"><strong>Ce que l'IA ne vérifiera pas.</strong> Elle ne voit ni ta webcam, ni ta lumière, ni tes objets : elle ne peut pas te dire si le modèle marche chez toi. Elle ne connaît pas non plus les versions installées sur ta machine, et peut proposer un nom de fonction ou de fichier de modèle qui n'existe plus : en cas d'erreur, la documentation officielle (docs.ultralytics.com et docs.opencv.org) fait foi. Et si tu relies un jour cette détection à un montage électronique, le câblage réel, les numéros de broches et le courant restent à ta charge, comme dans nos tutoriels Arduino.</div>
+<div class="ask"><b>Pour aller plus loin, à demander ensuite</b>Dans mon script filtrer.py, ajoute un journal : à chaque fois qu'un objet de ma liste apparaît alors qu'il n'était pas là à l'image précédente, écris une ligne dans un fichier CSV avec l'heure, le nom de la classe et le score. Utilise seulement les modules csv et datetime de la bibliothèque standard. Explique-moi comment tu décides qu'un objet « apparaît », et dans quels cas cette méthode se trompe.</div>
+
+<h2 id="pannes"><small>Dépannage</small>Quand ça ne marche pas</h2>
+<table>
+  <thead><tr><th>Ce que tu observes</th><th>La cause probable</th><th>Quoi faire</th></tr></thead>
+  <tbody>
+    <tr><td>PowerShell refuse d'exécuter <code>Activate.ps1</code></td><td>L'exécution de scripts est restreinte sur ton poste</td><td>Ouvre l'invite de commandes (cmd) à la place et lance <code>.venv\Scripts\activate.bat</code></td></tr>
+    <tr><td><code>ModuleNotFoundError</code> pour <code>cv2</code> ou <code>ultralytics</code></td><td>Environnement virtuel non activé dans ce terminal</td><td>Réactive-le : <code>(.venv)</code> doit apparaître en début de ligne</td></tr>
+    <tr><td>L'installation échoue sur PyTorch (<code>torch</code>)</td><td>Version de Python trop récente ou trop ancienne pour les paquets disponibles</td><td>Vérifie les versions de Python prises en charge sur pytorch.org, installe une version qui convient, recrée l'environnement</td></tr>
+    <tr><td>« Impossible d'ouvrir la webcam. »</td><td>Webcam utilisée par un autre logiciel, accès refusé par le système, ou mauvais numéro</td><td>Ferme les logiciels de visioconférence, autorise la caméra dans les réglages de confidentialité du système, essaie <code>VideoCapture(1)</code></td></tr>
+    <tr><td>La fenêtre reste noire ou grise</td><td>Cache de la webcam fermé, ou <code>cv2.waitKey</code> absent de la boucle</td><td>Vérifie le cache physique de la webcam et la présence de la ligne <code>waitKey</code></td></tr>
+    <tr><td>La touche q ne fait rien</td><td>La fenêtre vidéo n'est pas au premier plan, ou majuscules verrouillées</td><td>Clique dans la fenêtre vidéo, désactive le verrouillage des majuscules</td></tr>
+    <tr><td>Erreur au premier lancement, pendant le téléchargement du modèle</td><td>Pas de connexion, ou nom de modèle qui n'existe plus</td><td>Vérifie ta connexion, puis le nom du modèle nano à jour sur docs.ultralytics.com</td></tr>
+    <tr><td>L'image est très saccadée</td><td>Le calcul se fait sur le processeur</td><td>Ajoute <code>imgsz=320</code> dans l'appel au modèle : il travaille sur une image plus petite, plus vite, mais voit moins bien les petits objets</td></tr>
+    <tr><td>Rien n'est jamais détecté dans <code>filtrer.py</code></td><td>Objet absent des 80 catégories, ou seuil trop haut</td><td>Vérifie le nom avec <code>classes.py</code>, baisse <code>SEUIL</code> à 0.25, rapproche l'objet et éclaire-le</td></tr>
+    <tr><td>Ton objet est pris pour un autre</td><td>Il ressemble à une catégorie connue, ou n'est dans aucune</td><td>Ce n'est pas une panne, c'est la limite du modèle. Note-le dans tes mesures</td></tr>
+  </tbody>
+</table>
+
+<h2 id="suite"><small>Et après</small>Ce que tu peux construire ensuite</h2>
+<ul>
+  <li><strong>Compter.</strong> Combien de personnes dans la pièce, combien de bouteilles sur la table : tu as déjà la variable <code>nombre</code>. Mesure d'abord tes erreurs avec le protocole de l'étape 5.</li>
+  <li><strong>Lui apprendre tes propres objets.</strong> Le modèle ne connaît pas tes pièces de robot ? On peut l'entraîner sur quelques centaines de photos annotées par toi. C'est un projet à part entière : la documentation d'Ultralytics décrit la marche à suivre.</li>
+  <li><strong>Donner des yeux à un robot.</strong> Le centre d'une boîte, c'est une position dans l'image. De là à dire à un bras où aller, il reste de la géométrie et un peu d'électronique : commence par <a href="bras-robotique.html">Monter et piloter un bras robotique 4 axes</a>.</li>
+</ul>
+
+<div class="box help"><strong>Bloqué, ou envie de montrer ce que tu as fait ?</strong> Écris-nous, on répond à tout le monde. <a class="btn k sm" href="../index.html#contact">Nous écrire <span class="ar">&rarr;</span></a></div>
+<p class="end">Fiche rédigée par l'association Axone, publiée sous licence CC BY-SA 4.0 : tu peux la partager et l'adapter en citant la source et en conservant la même licence. Contact : contact@axone-asso.fr</p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>Axone, association loi 1901 à but non lucratif. Contenus sous licence CC BY-SA 4.0.</span>
+      <span><a href="../index.html#tutos">Tutoriels</a><a href="../index.html#adherer">Adhérer</a><a href="../index.html#contact">Contact</a></span>
+    </div>
+    <div class="mark" aria-hidden="true">Axone</div>
+  </div>
+</footer>
+
+<script>
+{
+document.querySelectorAll('.code button').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copié'; }
+  catch { b.textContent = 'Sélectionne le code'; }
+  setTimeout(() => b.textContent = 'Copier', 1800);
+});
+}
+</script>
+</body>
+</html>
