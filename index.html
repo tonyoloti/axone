@@ -517,7 +517,7 @@ form .btn{justify-self:start;margin-top:6px}
     <span class="eye rv">Contact</span>
     <h2 class="rv">On fabrique ça <i>ensemble ?</i></h2>
     <p class="lead rv">Débutant curieux, bénévole, école ou entreprise : laisse-nous un mot. Réponse sous 48 heures.</p>
-    <a class="mail rv" href="mailto:contact@axone-asso.fr">contact@axone-asso.fr</a>
+    <a class="mail rv" href="mailto:contact@axone-ia.fr">contact@axone-ia.fr</a>
   </div>
   <form id="form" class="rv">
     <label>Ton prénom<input name="nom" required autocomplete="given-name"></label>
@@ -760,8 +760,8 @@ $('#form').addEventListener('submit', e => {
   e.preventDefault();
   const f = new FormData(e.target);
   const body = `${f.get('msg')}\n\n${f.get('nom')} (${f.get('email')}) · ${f.get('profil')}`;
-  location.href = `mailto:contact@axone-asso.fr?subject=${encodeURIComponent('Axone : ' + f.get('profil'))}&body=${encodeURIComponent(body)}`;
-  $('#sent').textContent = "Ta messagerie devrait s'ouvrir avec le message prêt. Sinon, écris directement à contact@axone-asso.fr.";
+  location.href = `mailto:contact@axone-ia.fr?subject=${encodeURIComponent('Axone : ' + f.get('profil'))}&body=${encodeURIComponent(body)}`;
+  $('#sent').textContent = "Ta messagerie devrait s'ouvrir avec le message prêt. Sinon, écris directement à contact@axone-ia.fr.";
 });
 
 /* ---------- bras robotique ---------- */
