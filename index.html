@@ -387,7 +387,7 @@ form .btn{justify-self:start;margin-top:6px}
 <div class="wrap">
   <span class="eye rv">Tutoriels</span>
   <h2 class="rv">Le catalogue.</h2>
-  <p class="lead rv">Neuf tutoriels en accès libre, chacun avec sa fiche PDF à télécharger. Trois tutoriels avancés sont réservés aux adhérents.</p>
+  <p class="lead rv">Neuf tutoriels en accès libre, chacun avec sa fiche PDF à télécharger. Neuf autres, plus poussés, sont réservés aux adhérents.</p>
   <div class="filters rv" id="filters">
     <button class="chip" type="button" data-f="" aria-pressed="true">Tous</button>
     <button class="chip" type="button" data-f="IA" aria-pressed="false">IA</button>
@@ -486,7 +486,7 @@ form .btn{justify-self:start;margin-top:6px}
     <div class="plan dark rv" style="--i:1">
       <h3>Membre</h3>
       <div class="price">Adhérent</div>
-      <ul><li>Tout ce qui est gratuit, bien sûr</li><li>Les 3 tutoriels avancés : agent, bras trieur, commande vocale</li><li>Leurs fiches PDF complètes, envoyées par email</li><li>Les ateliers, annoncés en priorité</li><li>Un coup de main sur ton projet perso</li></ul>
+      <ul><li>Tout ce qui est gratuit, bien sûr</li><li>9 tutoriels réservés : agents, vision, radar, bras autonome</li><li>Leurs fiches PDF complètes, envoyées par email</li><li>Les ateliers, annoncés en priorité</li><li>Un coup de main sur ton projet perso</li></ul>
       <a class="btn a" href="#contact" data-p="Je veux adhérer">Demander à adhérer <span class="ar">&rarr;</span></a>
     </div>
   </div>
@@ -675,10 +675,28 @@ const T = [
   {id:12, t:"Commander un robot à la voix", th:"Robotique", l:"Intermédiaire", d:"4 h", b:54,
    p:"Transcrire la voix avec un modèle qui tourne sur ta machine, puis transformer une phrase en ordre pour le bras.",
    m:["Le bras du tutoriel précédent","Un micro USB ou un casque"], s:["Installer un modèle de transcription local","Reconnaître des ordres simples","Les envoyer au bras","Gérer le bruit ambiant"]},
+  {id:13, t:"Un chatbot qui connaît tes documents", th:"Code", l:"Avancé", d:"4 h", b:0,
+   p:"Faire répondre un modèle local à partir de tes propres fichiers, en citant ses sources et en sachant dire « je ne sais pas ».",
+   m:["Un ordinateur","Python 3","Ollama avec un modèle de discussion et un modèle d'embeddings"], s:["Pourquoi tout coller dans la consigne ne tient pas","Découper et transformer en vecteurs","Retrouver les bons passages","Répondre en citant ses sources"]},
+  {id:14, t:"Ton assistant dans une page web", th:"Code", l:"Intermédiaire", d:"3 h", b:0,
+   p:"Sortir ton chatbot du terminal : une vraie interface dans le navigateur, avec les réponses qui s'affichent mot à mot.",
+   m:["Un ordinateur","Python 3","Ollama avec un modèle"], s:["Comment une page parle à un programme","Un serveur local minimal","La page de discussion","Afficher la réponse mot à mot"]},
+  {id:15, t:"Faire lire des images à une IA locale", th:"IA", l:"Intermédiaire", d:"3 h", b:0,
+   p:"Décrire des photos, lire un ticket de caisse et trier un dossier d'images avec un modèle de vision qui tourne sur ta machine.",
+   m:["Un ordinateur avec 8 Go de mémoire vive ou plus","Python 3","Ollama avec un modèle de vision"], s:["Ce qu'un modèle de vision fait et ne fait pas","Décrire une image depuis Python","Extraire des informations vérifiées","Traiter un dossier entier et mesurer les erreurs"]},
+  {id:16, t:"Un radar à ultrasons", th:"Électronique", l:"Intermédiaire", d:"3 h", b:23,
+   p:"Un capteur de distance monté sur un servomoteur balaie la pièce, et ton ordinateur dessine l'écran radar en direct.",
+   m:["Arduino Uno compatible et câble USB","Capteur à ultrasons HC-SR04","Un servo SG90","Breadboard et fils"], s:["Mesurer une distance avec des ultrasons","Balayer avec le servomoteur","Lire le port série en Python","Dessiner l'écran radar"]},
+  {id:17, t:"Des mouvements fluides pour ton bras", th:"Robotique", l:"Intermédiaire", d:"4 h", b:44,
+   p:"Fini les à-coups : le bras accélère et freine en douceur, et rejoue des enchaînements enregistrés dans un fichier.",
+   m:["Le bras du tutoriel « Monter et piloter un bras robotique »","Un ordinateur avec Python 3"], s:["Pourquoi un servo saccade","Interpoler les quatre axes","Accélérer et freiner en douceur","Enregistrer et rejouer des poses"]},
+  {id:18, t:"Une caméra qui suit un objet", th:"Robotique", l:"Avancé", d:"5 h", b:35,
+   p:"Une webcam sur une tourelle à deux servomoteurs garde une balle de couleur au centre de l'image, toute seule.",
+   m:["Arduino Uno compatible et câble USB","2 servos SG90 et un support pan-tilt","Une webcam USB légère","Alimentation 5 V pour les servos"], s:["Monter et câbler la tourelle","Repérer un objet par sa couleur","La boucle d'asservissement","Relier Python et l'Arduino","Régler pas à pas"]},
 ];
-const MEMBRES = [6, 11, 12]; // tutoriels réservés aux adhérents, envoyés par email
+const MEMBRES = [6, 11, 12, 13, 14, 15, 16, 17, 18]; // tutoriels réservés aux adhérents, envoyés par email
 const byId = id => T.find(x => x.id === id);
-const SLUG = {1:"bien-parler-a-une-ia", 2:"ia-en-local", 3:"python-avec-ia", 4:"premier-chatbot", 5:"modele-images", 6:"agent-automatisation", 7:"premiere-led-arduino", 8:"piloter-servomoteur", 9:"bras-robotique", 10:"detection-webcam", 11:"bras-trieur-couleur", 12:"commande-vocale"};
+const SLUG = {1:"bien-parler-a-une-ia", 2:"ia-en-local", 3:"python-avec-ia", 4:"premier-chatbot", 5:"modele-images", 6:"agent-automatisation", 7:"premiere-led-arduino", 8:"piloter-servomoteur", 9:"bras-robotique", 10:"detection-webcam", 11:"bras-trieur-couleur", 12:"commande-vocale", 13:"chatbot-documents", 14:"assistant-web", 15:"vision-locale", 16:"radar-ultrasons", 17:"mouvements-fluides", 18:"camera-suiveuse"};
 let theme = '';
 const render = () => {
   const q = $('#q').value.toLowerCase().trim();
